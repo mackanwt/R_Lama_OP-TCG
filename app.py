@@ -1,6 +1,7 @@
 import base64
 import json
 import re
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
@@ -14,6 +15,7 @@ st.set_page_config(page_title="One Piece TCG Samling", layout="wide")
 
 COLLECTION_FILE = "onepiece_collection_data.json"
 SETS_FILE = "onepiece_sets.json"
+IMAGES_DIR = "card_images"
 
 DEFAULT_VARIANTS = ["Normal", "Foil", "Parallel / AA", "Manga Rare", "SP", "Promo"]
 DEFAULT_CONDITIONS = ["NM", "EX", "GD", "LP", "PL", "PO"]
@@ -26,14 +28,75 @@ def has_github_secrets() -> bool:
     except Exception:
         return False
 
+def get_github_config() -> Tuple[str, str, str]:
+    token = st.secrets["GITHUB_TOKEN"]
+    repo = st.secrets["GITHUB_REPO"]
+    branch = st.secrets.get("GITHUB_BRANCH", "main")
+    return token, repo, branch
+
+def github_headers(token: str) -> Dict[str, str]:
+    return {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
+
+def github_raw_image_url(code: str) -> str:
+    _, repo, branch = get_github_config()
+    safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+    return f"https://raw.githubusercontent.com/{repo}/{branch}/{IMAGES_DIR}/{safe_code}.png"
+
+def github_file_exists(file_path: str) -> bool:
+    if not has_github_secrets():
+        return False
+    token, repo, branch = get_github_config()
+    url = f"https://api.github.com/repos/{repo}/contents/{file_path}?ref={branch}"
+    try:
+        r = requests.get(url, headers=github_headers(token), timeout=6)
+        return r.status_code == 200
+    except Exception:
+        return False
+
+def mirror_image_to_github(code: str, img_bytes: bytes, overwrite: bool = False) -> Tuple[bool, str]:
+    if not has_github_secrets() or not img_bytes:
+        return False, "Saknar GitHub-secrets eller bilddata"
+    token, repo, branch = get_github_config()
+    safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+    if not safe_code:
+        return False, "Ogiltig kortkod"
+
+    file_path = f"{IMAGES_DIR}/{safe_code}.png"
+    url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
+    headers = github_headers(token)
+
+    sha = None
+    try:
+        r = requests.get(f"{url}?ref={branch}", headers=headers, timeout=6)
+        if r.status_code == 200:
+            if not overwrite:
+                return True, "Finns redan i GitHub"
+            sha = r.json().get("sha")
+    except Exception:
+        pass
+
+    payload = {
+        "message": f"Spegla bild för {safe_code}",
+        "content": base64.b64encode(img_bytes).decode("utf-8"),
+        "branch": branch,
+    }
+    if sha:
+        payload["sha"] = sha
+
+    try:
+        res = requests.put(url, headers=headers, json=payload, timeout=12)
+        if res.status_code in (200, 201):
+            return True, "Speglad till GitHub"
+        return False, res.text
+    except Exception as e:
+        return False, str(e)
+
 def load_json_data(file_path: str, default_data: Any) -> Any:
     if has_github_secrets():
-        token = st.secrets["GITHUB_TOKEN"]
-        repo = st.secrets["GITHUB_REPO"]
-        url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
-        headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
+        token, repo, branch = get_github_config()
+        url = f"https://api.github.com/repos/{repo}/contents/{file_path}?ref={branch}"
         try:
-            response = requests.get(url, headers=headers, timeout=6)
+            response = requests.get(url, headers=github_headers(token), timeout=6)
             if response.status_code == 200:
                 content = base64.b64decode(response.json()["content"]).decode("utf-8")
                 if content.strip():
@@ -51,23 +114,22 @@ def load_json_data(file_path: str, default_data: Any) -> Any:
 
 def save_json_data(file_path: str, content: Any, commit_message: str) -> Tuple[bool, str]:
     if has_github_secrets():
-        token = st.secrets["GITHUB_TOKEN"]
-        repo = st.secrets["GITHUB_REPO"]
+        token, repo, branch = get_github_config()
         url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
-        headers = {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
+        headers = github_headers(token)
 
         sha = None
         try:
-            r = requests.get(url, headers=headers, timeout=6)
+            r = requests.get(f"{url}?ref={branch}", headers=headers, timeout=6)
             if r.status_code == 200:
-                sha = r.json()["sha"]
+                sha = r.json().get("sha")
         except Exception:
             pass
 
         encoded = base64.b64encode(
             json.dumps(content, ensure_ascii=False, indent=2).encode("utf-8")
         ).decode("utf-8")
-        payload = {"message": commit_message, "content": encoded}
+        payload = {"message": commit_message, "content": encoded, "branch": branch}
         if sha:
             payload["sha"] = sha
 
@@ -79,7 +141,6 @@ def save_json_data(file_path: str, content: Any, commit_message: str) -> Tuple[b
         except Exception as e:
             return False, str(e)
 
-    # Lokal fallback om GitHub secrets saknas
     try:
         Path(file_path).write_text(
             json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -101,7 +162,7 @@ def get_eur_sek_rate() -> float:
 
 eur_to_sek = get_eur_sek_rate()
 
-# --- SERVER-CACHE FÖR BILDER (kringgår webbläsarens CORP-blockering om servern tillåter) ---
+# --- SERVER-CACHE FÖR BILDER ---
 @st.cache_data(ttl=86400, show_spinner=False)
 def fetch_image_bytes(url: str) -> Tuple[bytes | None, str]:
     if not url:
@@ -139,7 +200,6 @@ def render_card_image(
 
 # --- PARSER & BILD-URL ---
 def parse_onepiece_code(raw_text: str) -> Tuple[str, str, str]:
-    """Tolkar t.ex. 'OP16-054', 'op16 54' eller 'ST01-001' -> (set_bet, kortnr, full_kod)."""
     cleaned = (raw_text or "").strip().upper().replace(" ", "-")
     match = re.match(r"^([A-Z]{1,5}\d{0,2})-?(\d{1,3})$", cleaned)
     if not match:
@@ -179,14 +239,14 @@ if "op_collection" not in st.session_state:
 sets_db = st.session_state.op_sets
 collection = st.session_state.op_collection
 
-# --- RUBRIK & VÄXELKURS (inga hårdkodade textfärger = säker i dark/light mode) ---
+# --- RUBRIK & VÄXELKURS ---
 col_title, col_rate = st.columns([3, 1.4])
 with col_title:
     st.title("🏴‍☠️ One Piece TCG Samling")
 with col_rate:
     st.info(f"💱 1 EUR = **{eur_to_sek:.2f} SEK**")
 
-tab1, tab2, tab3 = st.tabs(["📊 Samling", "⚡ Snabb-registrering", "📁 Set-databas"])
+tab1, tab2, tab3 = st.tabs(["📊 Samling", "⚡ Snabb-registrering", "📁 Set & Bildsynk"])
 
 # ==============================================================================
 # FLIK 1: SAMLING
@@ -220,7 +280,6 @@ with tab1:
         df["Värde (EUR)"] = pd.to_numeric(df["Värde (EUR)"], errors="coerce").fillna(0.0)
         df["Värde (SEK)"] = (df["Värde (EUR)"] * eur_to_sek).round(2)
 
-        # Filter & vyval
         f1, f2, f3 = st.columns([2, 2, 1.5])
         with f1:
             all_sets = sorted(df["SetBet"].dropna().unique().tolist()) if "SetBet" in df.columns else []
@@ -237,12 +296,10 @@ with tab1:
         if sel_vars:
             filtered = filtered[filtered["Variant"].isin(sel_vars)]
 
-        # Sortera kronologiskt på ReleaseDate, sedan SetBet och Kortnr.
         sort_cols = [c for c in ["ReleaseDate", "SetBet", "Kod"] if c in filtered.columns]
         if sort_cols:
             filtered = filtered.sort_values(by=sort_cols)
 
-        # Summering (multiplicerat med Antal)
         tot_cards = int(filtered["Antal"].sum())
         tot_bought_eur = (filtered["Köpt för (EUR)"] * filtered["Antal"]).sum()
         tot_bought_sek = (filtered["Köpt för (SEK)"] * filtered["Antal"]).sum()
@@ -351,7 +408,7 @@ with tab1:
 # ==============================================================================
 with tab2:
     st.subheader("⚡ Snabb-registrering")
-    st.caption("Skriv bara kortets kod (t.ex. `OP16-054`) så hämtas set, releasedatum och bild-URL automatiskt.")
+    st.caption("Skriv kortets kod (t.ex. `OP16-054`). För AA/Parallel/Promo kan du ange egen bild-URL nedan.")
 
     raw_code = st.text_input("Kortkod", placeholder="T.ex. OP16-054 eller ST01-001", key="reg_code")
     set_bet, card_nr, full_code = parse_onepiece_code(raw_code)
@@ -382,7 +439,7 @@ with tab2:
         reg_qty = st.number_input("Antal", min_value=1, step=1, value=1)
 
     override_img = st.text_input(
-        "Egen bild-URL (valfritt — använd för AA/Parallel/Promo om autolänken inte stämmer)",
+        "Egen bild-URL (valfritt — används för AA/Parallel/Promo om autolänken inte stämmer)",
         value="",
     )
 
@@ -416,7 +473,20 @@ with tab2:
         if not set_bet or not full_code:
             st.warning("Fyll i en giltig kortkod (t.ex. `OP16-054`).")
         else:
-            final_img = override_img.strip() or auto_img_url
+            source_img = override_img.strip() or auto_img_url
+            final_img = source_img
+            mirror_note = ""
+
+            if has_github_secrets() and source_img:
+                img_bytes, err = fetch_image_bytes(source_img)
+                if img_bytes:
+                    ok_img, msg_img = mirror_image_to_github(full_code, img_bytes, overwrite=False)
+                    if ok_img:
+                        final_img = github_raw_image_url(full_code)
+                        mirror_note = f" • {msg_img}"
+                else:
+                    mirror_note = f" • Bild ej speglad ({err})"
+
             new_card = {
                 "_id": str(uuid.uuid4()),
                 "Kod": full_code,
@@ -438,15 +508,79 @@ with tab2:
             ok, msg = save_json_data(COLLECTION_FILE, collection, f"Lade till {full_code}")
             if ok:
                 st.session_state.op_collection = collection
-                st.success(f"Lade till **{full_code}**! ({msg})")
+                st.success(f"Lade till **{full_code}**! ({msg}{mirror_note})")
                 st.rerun()
             else:
                 st.error(f"Kunde inte spara: {msg}")
 
 # ==============================================================================
-# FLIK 3: SET-DATABAS
+# FLIK 3: SET & BILDSYNK
 # ==============================================================================
 with tab3:
+    st.subheader("🖼️ Synka saknade bilder till GitHub")
+    st.caption(
+        "Hämtar bara kort som saknar speglad fil i `card_images/` och skriver inte över manuellt uppladdade/rättade bilder."
+    )
+
+    if not has_github_secrets():
+        st.warning("GitHub-secrets (`GITHUB_TOKEN` och `GITHUB_REPO`) saknas – bildsynk är inaktiv i lokalt läge.")
+    elif not collection:
+        st.info("Inga kort i samlingen att synka.")
+    else:
+        delay_sec = st.slider("Paus mellan bildanrop (sekunder)", min_value=0.2, max_value=2.0, value=0.4, step=0.1)
+        if st.button("🔄 Synka saknade bilder till GitHub", type="primary"):
+            synced, skipped, failed = 0, 0, []
+            updated_any = False
+            progress = st.progress(0.0)
+            status_box = st.empty()
+
+            total = len(collection)
+            for idx, card in enumerate(collection, start=1):
+                code = str(card.get("Kod", "")).strip()
+                safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code)
+                if not safe_code:
+                    skipped += 1
+                    progress.progress(idx / total)
+                    continue
+
+                img_path = f"{IMAGES_DIR}/{safe_code}.png"
+                raw_url = github_raw_image_url(safe_code)
+
+                if github_file_exists(img_path):
+                    if card.get("Bild") != raw_url and not str(card.get("Bild", "")).startswith("http"):
+                        card["Bild"] = raw_url
+                        updated_any = True
+                    skipped += 1
+                else:
+                    source_url = card.get("Bild") or build_image_url(find_set_info(sets_db, card.get("SetBet", "")), safe_code)
+                    img_bytes, err = fetch_image_bytes(source_url)
+                    if img_bytes:
+                        ok_img, _ = mirror_image_to_github(safe_code, img_bytes, overwrite=False)
+                        if ok_img:
+                            card["Bild"] = raw_url
+                            synced += 1
+                            updated_any = True
+                        else:
+                            failed.append(f"{safe_code} (GitHub-fel)")
+                    else:
+                        failed.append(f"{safe_code} ({err or 'kunde ej hämtas'})")
+                    time.sleep(delay_sec)
+
+                status_box.caption(f"Bearbetade {idx}/{total}: {safe_code}")
+                progress.progress(idx / total)
+
+            if updated_any:
+                ok_save, msg_save = save_json_data(COLLECTION_FILE, collection, "Uppdaterade speglade bild-URL:er")
+                if ok_save:
+                    st.session_state.op_collection = collection
+                else:
+                    st.warning(f"Bilder synkades, men JSON kunde inte sparas: {msg_save}")
+
+            st.success(f"Klart: **{synced}** nya speglade, **{skipped}** redan klara.")
+            if failed:
+                st.warning("Kunde inte synka: " + ", ".join(failed))
+
+    st.divider()
     st.subheader("📁 Set-databas")
     if sets_db:
         sets_df = pd.DataFrame(sets_db)
