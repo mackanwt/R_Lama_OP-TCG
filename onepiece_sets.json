@@ -1,0 +1,338 @@
+[
+  {
+    "SetBet": "OP01",
+    "SetName": "Romance Dawn",
+    "Language": "ENG",
+    "ReleaseDate": "2022-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST01",
+    "SetName": "Straw Hat Crew",
+    "Language": "ENG",
+    "ReleaseDate": "2022-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST02",
+    "SetName": "Worst Generation",
+    "Language": "ENG",
+    "ReleaseDate": "2022-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST03",
+    "SetName": "The Seven Warlords of the Sea",
+    "Language": "ENG",
+    "ReleaseDate": "2022-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST04",
+    "SetName": "Animal Kingdom Pirates",
+    "Language": "ENG",
+    "ReleaseDate": "2022-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST05",
+    "SetName": "One Piece Film Edition",
+    "Language": "ENG",
+    "ReleaseDate": "2023-02",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP02",
+    "SetName": "Paramount War",
+    "Language": "ENG",
+    "ReleaseDate": "2023-03",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST06",
+    "SetName": "Absolute Justice",
+    "Language": "ENG",
+    "ReleaseDate": "2023-03",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP03",
+    "SetName": "Pillars of Strength",
+    "Language": "ENG",
+    "ReleaseDate": "2023-06",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST07",
+    "SetName": "Big Mom Pirates",
+    "Language": "ENG",
+    "ReleaseDate": "2023-06",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST08",
+    "SetName": "Monkey.D.Luffy",
+    "Language": "ENG",
+    "ReleaseDate": "2023-08",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST09",
+    "SetName": "Yamato",
+    "Language": "ENG",
+    "ReleaseDate": "2023-08",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP04",
+    "SetName": "Kingdoms of Intrigue",
+    "Language": "ENG",
+    "ReleaseDate": "2023-09",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST10",
+    "SetName": "Ultra Deck The Three Captains",
+    "Language": "ENG",
+    "ReleaseDate": "2023-11",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP05",
+    "SetName": "Awakening of the New Era",
+    "Language": "ENG",
+    "ReleaseDate": "2023-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST11",
+    "SetName": "Uta",
+    "Language": "ENG",
+    "ReleaseDate": "2024-02",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP06",
+    "SetName": "Wings of the Captain",
+    "Language": "ENG",
+    "ReleaseDate": "2024-03",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST12",
+    "SetName": "Zoro and Sanji",
+    "Language": "ENG",
+    "ReleaseDate": "2024-03",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST13",
+    "SetName": "Ultra Deck The Three Brothers",
+    "Language": "ENG",
+    "ReleaseDate": "2024-04",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "EB01",
+    "SetName": "Memorial Collection",
+    "Language": "ENG",
+    "ReleaseDate": "2024-05",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP07",
+    "SetName": "500 Years in the Future",
+    "Language": "ENG",
+    "ReleaseDate": "2024-06",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST14",
+    "SetName": "3D2Y",
+    "Language": "ENG",
+    "ReleaseDate": "2024-08",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP08",
+    "SetName": "Two Legends",
+    "Language": "ENG",
+    "ReleaseDate": "2024-09",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST15",
+    "SetName": "Red Edward.Newgate",
+    "Language": "ENG",
+    "ReleaseDate": "2024-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST16",
+    "SetName": "Green Uta",
+    "Language": "ENG",
+    "ReleaseDate": "2024-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST17",
+    "SetName": "Blue Donquixote Doflamingo",
+    "Language": "ENG",
+    "ReleaseDate": "2024-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST18",
+    "SetName": "Purple Monkey.D.Luffy",
+    "Language": "ENG",
+    "ReleaseDate": "2024-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST19",
+    "SetName": "Black Smoker",
+    "Language": "ENG",
+    "ReleaseDate": "2024-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST20",
+    "SetName": "Yellow Charlotte Katakuri",
+    "Language": "ENG",
+    "ReleaseDate": "2024-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "PRB01",
+    "SetName": "One Piece Card The Best",
+    "Language": "ENG",
+    "ReleaseDate": "2024-11",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP09",
+    "SetName": "Emperors in the New World",
+    "Language": "ENG",
+    "ReleaseDate": "2024-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST21",
+    "SetName": "EX Gear 5",
+    "Language": "ENG",
+    "ReleaseDate": "2025-03",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP10",
+    "SetName": "Royal Blood",
+    "Language": "ENG",
+    "ReleaseDate": "2025-03",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "EB02",
+    "SetName": "Anime 25th Collection",
+    "Language": "ENG",
+    "ReleaseDate": "2025-05",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP11",
+    "SetName": "A Fist of Divine Speed",
+    "Language": "ENG",
+    "ReleaseDate": "2025-06",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP12",
+    "SetName": "Legacy of the Master",
+    "Language": "ENG",
+    "ReleaseDate": "2025-08",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST22",
+    "SetName": "Ace & Newgate",
+    "Language": "ENG",
+    "ReleaseDate": "2025-09",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "PRB02",
+    "SetName": "The Best vol.2",
+    "Language": "ENG",
+    "ReleaseDate": "2025-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP13",
+    "SetName": "Carrying On His Will",
+    "Language": "ENG",
+    "ReleaseDate": "2025-11",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP14",
+    "SetName": "The Azure Sea's Seven",
+    "Language": "ENG",
+    "ReleaseDate": "2026-01",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "EB03",
+    "SetName": "One Piece Heroines Edition",
+    "Language": "ENG",
+    "ReleaseDate": "2026-02",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP15",
+    "SetName": "Adventure on Kami's Island",
+    "Language": "ENG",
+    "ReleaseDate": "2026-04",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP16",
+    "SetName": "The Time of Battle",
+    "Language": "ENG",
+    "ReleaseDate": "2026-06",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP17",
+    "SetName": "The World's Strongest Warriors",
+    "Language": "ENG",
+    "ReleaseDate": "2026-08",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "EB05",
+    "SetName": "One Piece Heroines Edition vol.2",
+    "Language": "ENG",
+    "ReleaseDate": "2026-10",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "OP18",
+    "SetName": "The Dominance of God",
+    "Language": "ENG",
+    "ReleaseDate": "2026-11",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST37",
+    "SetName": "The Desert Princess and the Pirates",
+    "Language": "ENG",
+    "ReleaseDate": "2026-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  },
+  {
+    "SetBet": "ST38",
+    "SetName": "Baroque Works",
+    "Language": "ENG",
+    "ReleaseDate": "2026-12",
+    "ImageTemplate": "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
+  }
+]
