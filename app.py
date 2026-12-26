@@ -457,4 +457,3 @@ with tab3:
 
 st.divider()
 st.caption("Card data by [cardmarket.pro](https://cardmarket.pro)")
-```[cite: 8, 11]
