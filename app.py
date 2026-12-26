@@ -101,6 +101,42 @@ def get_eur_sek_rate() -> float:
 
 eur_to_sek = get_eur_sek_rate()
 
+# --- SERVER-CACHE FÖR BILDER (kringgår webbläsarens CORP-blockering om servern tillåter) ---
+@st.cache_data(ttl=86400, show_spinner=False)
+def fetch_image_bytes(url: str) -> Tuple[bytes | None, str]:
+    if not url:
+        return None, "Ingen bild-URL"
+    headers = {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://en.onepiece-cardgame.com/",
+        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=8)
+        if resp.status_code == 200 and resp.content:
+            content_type = resp.headers.get("Content-Type", "")
+            if "image" in content_type or resp.content[:8] == b"\x89PNG\r\n\x1a\n":
+                return resp.content, ""
+            return None, "Svaret var inte en bild"
+        return None, f"HTTP {resp.status_code}"
+    except Exception as e:
+        return None, str(e)
+
+def render_card_image(
+    url: str,
+    caption: str = "",
+    width: int | None = None,
+    use_container_width: bool = False,
+) -> None:
+    img_bytes, err = fetch_image_bytes(url)
+    if img_bytes:
+        if use_container_width:
+            st.image(img_bytes, caption=caption or None, use_container_width=True)
+        else:
+            st.image(img_bytes, caption=caption or None, width=width or 180)
+    else:
+        st.caption(f"🖼️ Bild ej tillgänglig ({err or 'CORP/blockerad'})")
+
 # --- PARSER & BILD-URL ---
 def parse_onepiece_code(raw_text: str) -> Tuple[str, str, str]:
     """Tolkar t.ex. 'OP16-054', 'op16 54' eller 'ST01-001' -> (set_bet, kortnr, full_kod)."""
@@ -226,8 +262,7 @@ with tab1:
                 with st.container(border=True):
                     c_img, c_info = st.columns([1, 2.2])
                     with c_img:
-                        if row.get("Bild"):
-                            st.image(row["Bild"], use_container_width=True)
+                        render_card_image(row.get("Bild", ""), use_container_width=True)
                     with c_info:
                         title = f"**{row.get('Kod', '')}**"
                         if row.get("Namn"):
@@ -256,7 +291,7 @@ with tab1:
                 filtered[existing_cols],
                 column_config={
                     "_id": None,
-                    "Bild": st.column_config.ImageColumn("Bild", width="small"),
+                    "Bild": None,
                     "Kod": st.column_config.TextColumn("Kod", disabled=True),
                     "SetBet": st.column_config.TextColumn("Set", disabled=True),
                     "SetName": st.column_config.TextColumn("Setnamn", disabled=True),
@@ -327,7 +362,7 @@ with tab2:
         p_img, p_meta = st.columns([1, 2.5])
         with p_img:
             if auto_img_url:
-                st.image(auto_img_url, width=180, caption=full_code)
+                render_card_image(auto_img_url, caption=full_code, width=180)
         with p_meta:
             if set_info:
                 st.success(f"Matchade **{set_info.get('SetName')}** ({set_bet}) — Släppt: {set_info.get('ReleaseDate', '-')}")
@@ -422,3 +457,4 @@ with tab3:
 
 st.divider()
 st.caption("Card data by [cardmarket.pro](https://cardmarket.pro)")
+```[cite: 8, 11]
