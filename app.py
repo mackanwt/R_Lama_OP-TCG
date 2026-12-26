@@ -379,14 +379,18 @@ with tab1:
                         orig["Skick"] = r.get("Skick", "NM")
                         orig["Antal"] = int(r.get("Antal", 1) or 1)
 
+                        saved_k_sek = orig.get("Köpt för (SEK)")
                         old_k_eur = float(orig.get("Köpt för (EUR)", 0.0) or 0.0)
-                        old_k_sek = float(orig.get("Köpt för (SEK)", round(old_k_eur * eur_to_sek, 2)) or 0.0)
                         new_k_eur = float(r.get("Köpt för (EUR)", 0.0) or 0.0)
                         new_k_sek = float(r.get("Köpt för (SEK)", 0.0) or 0.0)
 
-                        if abs(new_k_sek - old_k_sek) > 1e-4 and abs(new_k_eur - old_k_eur) <= 1e-4:
+                        if (
+                            saved_k_sek is not None
+                            and abs(new_k_sek - float(saved_k_sek)) > 1e-4
+                            and abs(new_k_eur - old_k_eur) <= 1e-4
+                        ):
                             orig["Köpt för (SEK)"] = round(new_k_sek, 2)
-                            orig["Köpt för (EUR)"] = round(new_k_sek / eur_to_sek, 2)
+                            orig["Köpt för (EUR)"] = round(new_k_sek / eur_to_sek, 2) if eur_to_sek else 0.0
                         elif abs(new_k_eur - old_k_eur) > 1e-4:
                             orig["Köpt för (EUR)"] = round(new_k_eur, 2)
                             orig["Köpt för (SEK)"] = round(new_k_eur * eur_to_sek, 2)
