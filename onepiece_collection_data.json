@@ -15,5 +15,22 @@
     "Värde (EUR)": 0.0,
     "Bild": "https://en.onepiece-cardgame.com/images/cardlist/card/OP16-084.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-084++cardmarket"
+  },
+  {
+    "_id": "e0fb8fca-daed-49e7-a48d-95251b40da55",
+    "Kod": "OP17-087",
+    "SetBet": "OP17",
+    "Kortnr.": "087",
+    "SetName": "The World's Strongest Warriors",
+    "ReleaseDate": "2026-08",
+    "Namn": "Nico Robin",
+    "Variant": "Normal",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-087.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP17-087+Nico+Robin+cardmarket"
   }
 ]
