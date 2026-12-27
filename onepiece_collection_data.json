@@ -105,5 +105,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP04-083.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP04-083+Sabo+cardmarket"
+  },
+  {
+    "_id": "b5449d22-3791-464c-ada1-ff7d0f85138b",
+    "Kod": "ST29-014",
+    "BasKod": "ST29-014",
+    "Suffix": "",
+    "SetBet": "ST29",
+    "Kortnr.": "014",
+    "SetName": "",
+    "ReleaseDate": "",
+    "Namn": "Roronoa zoro",
+    "Färg": [
+      "Yellow"
+    ],
+    "Variant": "SR",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 1.78,
+    "Köpt för (SEK)": 20.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/ST29-014.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+ST29-014+Roronoa+zoro+cardmarket"
   }
 ]
