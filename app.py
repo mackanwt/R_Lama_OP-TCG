@@ -13,6 +13,29 @@ import streamlit as st
 # --- KONFIGURATION ---
 st.set_page_config(page_title="One Piece TCG Samling", layout="wide")
 
+st.markdown(
+    """
+    <style>
+    div[data-testid="stHorizontalBlock"]:has(.filter-marker) {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(.filter-marker) > div {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    div[data-testid="stHorizontalBlock"]:has(.filter-marker) button {
+        padding: 0.2rem 0.65rem !important;
+        min-height: 2rem !important;
+        font-size: 0.85rem !important;
+        white-space: nowrap !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 COLLECTION_FILE = "onepiece_collection_data.json"
 SETS_FILE = "onepiece_sets.json"
 IMAGES_DIR = "card_images"
@@ -342,20 +365,21 @@ with tab1:
         ).round(2)
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-        # --- FILTERRAD 1: DE 6 FÄRGERNA + MARKERA/AVMARKERA ALLA ---
+# --- FILTERRAD 1: KOMPAKTA FÄRGKNAPPAR + MARKERA/AVMARKERA ALLA ---
         if "filter_colors" not in st.session_state:
             st.session_state.filter_colors = list(OP_COLORS)
 
-        c_cols = st.columns([1] * len(OP_COLORS) + [1.3])
+        c_cols = st.columns(len(OP_COLORS) + 1)
+        with c_cols[0]:
+            st.markdown('<span class="filter-marker"></span>', unsafe_allow_html=True)
+
         for idx, color_name in enumerate(OP_COLORS):
             with c_cols[idx]:
                 is_active = color_name in st.session_state.filter_colors
-                btn_type = "primary" if is_active else "secondary"
                 if st.button(
                     f"{COLOR_EMOJIS[color_name]} {color_name}",
                     key=f"flt_col_{color_name}",
-                    type=btn_type,
-                    use_container_width=True,
+                    type="primary" if is_active else "secondary",
                 ):
                     if is_active:
                         st.session_state.filter_colors.remove(color_name)
@@ -363,17 +387,16 @@ with tab1:
                         st.session_state.filter_colors.append(color_name)
                     st.rerun()
 
-        with c_cols[-1]:
+        with c_cols[len(OP_COLORS)]:
             all_colors_selected = len(st.session_state.filter_colors) == len(OP_COLORS)
             if st.button(
-                "Avmarkera alla" if all_colors_selected else "Markera alla",
+                "Rensa" if all_colors_selected else "Alla",
                 key="flt_col_toggle_all",
-                use_container_width=True,
             ):
                 st.session_state.filter_colors = [] if all_colors_selected else list(OP_COLORS)
                 st.rerun()
 
-        # --- FILTERRAD 2: BARA SET MED REGISTRERADE KORT + MARKERA/AVMARKERA ALLA ---
+        # --- FILTERRAD 2: KOMPAKTA SET-KNAPPAR + MARKERA/AVMARKERA ALLA ---
         registered_sets = sorted(df["SetBet"].dropna().unique().tolist()) if "SetBet" in df.columns else []
         if "filter_sets" not in st.session_state:
             st.session_state.filter_sets = list(registered_sets)
@@ -381,16 +404,17 @@ with tab1:
             st.session_state.filter_sets = [s for s in st.session_state.filter_sets if s in registered_sets]
 
         if registered_sets:
-            s_cols = st.columns([1] * len(registered_sets) + [1.3])
+            s_cols = st.columns(len(registered_sets) + 1)
+            with s_cols[0]:
+                st.markdown('<span class="filter-marker"></span>', unsafe_allow_html=True)
+
             for idx, set_code in enumerate(registered_sets):
                 with s_cols[idx]:
                     is_active = set_code in st.session_state.filter_sets
-                    btn_type = "primary" if is_active else "secondary"
                     if st.button(
                         set_code,
                         key=f"flt_set_{set_code}",
-                        type=btn_type,
-                        use_container_width=True,
+                        type="primary" if is_active else "secondary",
                     ):
                         if is_active:
                             st.session_state.filter_sets.remove(set_code)
@@ -398,12 +422,11 @@ with tab1:
                             st.session_state.filter_sets.append(set_code)
                         st.rerun()
 
-            with s_cols[-1]:
+            with s_cols[len(registered_sets)]:
                 all_sets_selected = len(st.session_state.filter_sets) == len(registered_sets)
                 if st.button(
-                    "Avmarkera alla" if all_sets_selected else "Markera alla",
+                    "Rensa" if all_sets_selected else "Alla",
                     key="flt_set_toggle_all",
-                    use_container_width=True,
                 ):
                     st.session_state.filter_sets = [] if all_sets_selected else list(registered_sets)
                     st.rerun()
