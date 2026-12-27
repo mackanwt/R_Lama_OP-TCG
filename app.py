@@ -725,6 +725,14 @@ with tab2:
         "För AA/Promo kan du klistra in egen bild-URL nedan."
     )
 
+    if "_reset_reg_form" in st.session_state:
+        prefix = st.session_state.pop("_reset_reg_form")
+        st.session_state["reg_code"] = prefix
+        st.session_state["reg_override_img"] = ""
+        st.session_state["reg_name"] = ""
+        st.session_state["reg_colors"] = []
+        st.session_state["last_parsed_suffix"] = ""
+
     if "reg_name" not in st.session_state:
         st.session_state["reg_name"] = ""
     if "reg_colors" not in st.session_state:
@@ -854,16 +862,12 @@ with tab2:
                 st.session_state.op_collection = collection
                 if set_bet not in st.session_state.get("filter_sets", []):
                     st.session_state.setdefault("filter_sets", []).append(set_bet)
-                st.session_state["reg_code"] = f"{set_bet}-" if set_bet else ""
-                st.session_state["reg_override_img"] = ""
-                st.session_state["reg_name"] = ""
-                st.session_state["reg_colors"] = []
-                st.session_state["last_parsed_suffix"] = ""
+                st.session_state["_reset_reg_form"] = f"{set_bet}-" if set_bet else ""
                 st.success(f"Lade till **{full_code}**! ({msg}{mirror_note})")
                 st.rerun()
             else:
                 st.error(f"Kunde inte spara: {msg}")
-
+                
 # ==============================================================================
 # FLIK 3: SET & BILDSYNK
 # ==============================================================================
