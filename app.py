@@ -16,28 +16,11 @@ st.set_page_config(page_title="One Piece TCG Samling", layout="wide")
 st.markdown(
     """
     <style>
-    div[data-testid="stHorizontalBlock"]:has(.filter-marker) {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 6px !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(.filter-marker) > div {
-        flex: 0 0 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-    }
-    div[data-testid="stHorizontalBlock"]:has(.filter-marker) button {
-        padding: 0.2rem 0.65rem !important;
-        min-height: 2rem !important;
-        height: 2rem !important;
-        line-height: 1.2 !important;
-        font-size: 0.85rem !important;
-        white-space: nowrap !important;
-        margin: 0 !important;
-    }
-    .filter-marker {
-        display: none !important;
+    .filter-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
     }
     </style>
     """,
@@ -373,65 +356,87 @@ with tab1:
         ).round(2)
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-# --- FILTERRAD 1: FÄRGER ---
-        if "filter_colors" not in st.session_state:
-            st.session_state.filter_colors = list(OP_COLORS)
+# Hjälpfunktion för kompakta radbrytande filter (st.pills med fallback)
+        def render_filter_row(
+            label: str,
+            options: List[str],
+            state_key: str,
+            toggle_key: str,
+            format_func=None,
+        ) -> List[str]:
+            if not options:
+                return []
 
-        st.markdown('<div class="filter-marker"></div>', unsafe_allow_html=True)
-        c_cols = st.columns(len(OP_COLORS) + 1)
-        for idx, color_name in enumerate(OP_COLORS):
-            with c_cols[idx]:
-                is_active = color_name in st.session_state.filter_colors
-                if st.button(
-                    f"{COLOR_EMOJIS[color_name]} {color_name}",
-                    key=f"flt_col_{color_name}",
-                    type="primary" if is_active else "secondary",
-                ):
-                    if is_active:
-                        st.session_state.filter_colors.remove(color_name)
-                    else:
-                        st.session_state.filter_colors.append(color_name)
+            if state_key not in st.session_state:
+                st.session_state[state_key] = list(options)
+            else:
+                st.session_state[state_key] = [x for x in st.session_state[state_key] if x in options]
+
+            col_pills, col_toggle = st.columns([11, 1.4], vertical_alignment="center")
+            with col_pills:
+                if hasattr(st, "pills"):
+                    selected = st.pills(
+                        label,
+                        options=options,
+                        selection_mode="multi",
+                        default=st.session_state[state_key],
+                        format_func=format_func or (lambda x: x),
+                        key=f"pills_{state_key}",
+                        label_visibility="collapsed",
+                    )
+                    st.session_state[state_key] = list(selected or [])
+                else:
+                    selected = st.multiselect(
+                        label,
+                        options=options,
+                        default=st.session_state[state_key],
+                        format_func=format_func or (lambda x: x),
+                        key=f"ms_{state_key}",
+                        label_visibility="collapsed",
+                    )
+                    st.session_state[state_key] = list(selected)
+
+            with col_toggle:
+                all_selected = len(st.session_state[state_key]) == len(options)
+                if st.button("Rensa" if all_selected else "Alla", key=toggle_key, use_container_width=True):
+                    st.session_state[state_key] = [] if all_selected else list(options)
+                    # Rensa pill-widgetens state så default-listan slår igenom vid rerun
+                    st.session_state.pop(f"pills_{state_key}", None)
                     st.rerun()
 
-        with c_cols[len(OP_COLORS)]:
-            all_colors_selected = len(st.session_state.filter_colors) == len(OP_COLORS)
-            if st.button("Rensa" if all_colors_selected else "Alla", key="flt_col_toggle_all"):
-                st.session_state.filter_colors = [] if all_colors_selected else list(OP_COLORS)
-                st.rerun()
+            return st.session_state[state_key]
 
-        # --- FILTERRAD 2: SET ---
+        # --- FILTERRAD 1: FÄRGER ---
+        active_colors_list = render_filter_row(
+            "Färger",
+            OP_COLORS,
+            state_key="filter_colors",
+            toggle_key="flt_col_toggle_all",
+            format_func=lambda c: f"{COLOR_EMOJIS[c]} {c}",
+        )
+
+        # --- FILTERRAD 2: SET (BARA REGISTRERADE) ---
         registered_sets = sorted(df["SetBet"].dropna().unique().tolist()) if "SetBet" in df.columns else []
-        if "filter_sets" not in st.session_state:
-            st.session_state.filter_sets = list(registered_sets)
-        else:
-            st.session_state.filter_sets = [s for s in st.session_state.filter_sets if s in registered_sets]
+        active_sets_list = render_filter_row(
+            "Set",
+            registered_sets,
+            state_key="filter_sets",
+            toggle_key="flt_set_toggle_all",
+        )
 
-        if registered_sets:
-            st.markdown('<div class="filter-marker"></div>', unsafe_allow_html=True)
-            s_cols = st.columns(len(registered_sets) + 1)
-            for idx, set_code in enumerate(registered_sets):
-                with s_cols[idx]:
-                    is_active = set_code in st.session_state.filter_sets
-                    if st.button(
-                        set_code,
-                        key=f"flt_set_{set_code}",
-                        type="primary" if is_active else "secondary",
-                    ):
-                        if is_active:
-                            st.session_state.filter_sets.remove(set_code)
-                        else:
-                            st.session_state.filter_sets.append(set_code)
-                        st.rerun()
-
-            with s_cols[len(registered_sets)]:
-                all_sets_selected = len(st.session_state.filter_sets) == len(registered_sets)
-                if st.button("Rensa" if all_sets_selected else "Alla", key="flt_set_toggle_all"):
-                    st.session_state.filter_sets = [] if all_sets_selected else list(registered_sets)
-                    st.rerun()
+        # --- FILTERRAD 3: VARIANTER ---
+        registered_variants = [v for v in DEFAULT_VARIANTS if v in set(df["Variant"].dropna().unique())]
+        variant_options = registered_variants or DEFAULT_VARIANTS
+        active_variants_list = render_filter_row(
+            "Varianter",
+            variant_options,
+            state_key="filter_variants",
+            toggle_key="flt_var_toggle_all",
+        )
 
         # --- VYVÄXLARE (MOBILKORT / TABELL) ---
         view_mode = st.radio("Vy", ["📱 Mobilkort", "🖥️ Tabell"], horizontal=True, key="collection_view_mode")
-
+        
         # Applicera filter
         filtered = df.copy()
         if registered_sets:
