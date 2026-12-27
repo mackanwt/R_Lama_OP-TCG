@@ -17,6 +17,16 @@ COLLECTION_FILE = "onepiece_collection_data.json"
 SETS_FILE = "onepiece_sets.json"
 IMAGES_DIR = "card_images"
 
+OP_COLORS = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
+COLOR_EMOJIS = {
+    "Red": "🔴",
+    "Green": "🟢",
+    "Blue": "🔵",
+    "Purple": "🟣",
+    "Black": "⚫",
+    "Yellow": "🟡",
+}
+
 DEFAULT_VARIANTS = ["Normal", "Foil", "Parallel / AA", "Manga Rare", "SP", "Promo"]
 DEFAULT_CONDITIONS = ["NM", "EX", "GD", "LP", "PL", "PO"]
 DEFAULT_IMG_TEMPLATE = "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
@@ -194,7 +204,7 @@ def render_card_image(
         if use_container_width:
             st.image(img_bytes, caption=caption or None, use_container_width=True)
         else:
-            st.image(img_bytes, caption=caption or None, width=width or 180)
+            st.image(img_bytes, caption=caption or None, width=width or 140)
     else:
         st.caption(f"🖼️ Bild ej tillgänglig ({err or 'CORP/blockerad'})")
 
@@ -225,6 +235,14 @@ def generate_cardmarket_search_url(full_code: str, name: str = "") -> str:
     q = f"one piece {full_code} {name} cardmarket".strip()
     return f"https://www.google.com/search?q={q.replace(' ', '+')}"
 
+def normalize_colors(val: Any) -> List[str]:
+    if isinstance(val, list):
+        return [c for c in val if c in OP_COLORS]
+    if isinstance(val, str) and val.strip():
+        parts = [p.strip().capitalize() for p in re.split(r"[,/]", val)]
+        return [c for c in parts if c in OP_COLORS]
+    return []
+
 # --- LADDA DATA ---
 if "op_sets" not in st.session_state:
     raw_sets = load_json_data(SETS_FILE, [])
@@ -239,12 +257,25 @@ if "op_collection" not in st.session_state:
 sets_db = st.session_state.op_sets
 collection = st.session_state.op_collection
 
-# --- RUBRIK & VÄXELKURS ---
-col_title, col_rate = st.columns([3, 1.4])
+# --- RUBRIK, VÄXELKURS & KNAPP FÖR ATT UPPDATERA VÄRDEN ---
+col_title, col_rate, col_sync_val = st.columns([2.6, 1.2, 1.2])
 with col_title:
     st.title("🏴‍☠️ One Piece TCG Samling")
 with col_rate:
     st.info(f"💱 1 EUR = **{eur_to_sek:.2f} SEK**")
+with col_sync_val:
+    if st.button("🔄 Uppdatera värden", use_container_width=True, help="Räknar om Värde (SEK) för alla kort mot dagens EUR/SEK-kurs och sparar. Köpt för behålls låst."):
+        if collection:
+            for c in collection:
+                v_eur = float(c.get("Värde (EUR)", 0.0) or 0.0)
+                c["Värde (SEK)"] = round(v_eur * eur_to_sek, 2)
+            ok, msg = save_json_data(COLLECTION_FILE, collection, "Uppdaterade Värde (SEK) mot aktuell växelkurs")
+            if ok:
+                st.session_state.op_collection = collection
+                st.success(f"Uppdaterat! ({msg})")
+                st.rerun()
+            else:
+                st.error(f"Kunde inte spara: {msg}")
 
 tab1, tab2, tab3 = st.tabs(["📊 Samling", "⚡ Snabb-registrering", "📁 Set & Bildsynk"])
 
@@ -262,49 +293,116 @@ with tab1:
             "Köpt för (EUR)": 0.0,
             "Köpt för (SEK)": 0.0,
             "Värde (EUR)": 0.0,
+            "Värde (SEK)": 0.0,
             "Variant": "Normal",
             "Skick": "NM",
             "Namn": "",
             "Bild": "",
             "ReleaseDate": "",
             "SetName": "",
+            "Färg": [],
         }.items():
             if col not in df.columns:
-                df[col] = default
+                df[col] = default if not isinstance(default, list) else [[] for _ in range(len(df))]
 
         df["Antal"] = pd.to_numeric(df["Antal"], errors="coerce").fillna(1).astype(int)
         df["Köpt för (EUR)"] = pd.to_numeric(df["Köpt för (EUR)"], errors="coerce").fillna(0.0)
-        df["Köpt för (SEK)"] = pd.to_numeric(df["Köpt för (SEK)"], errors="coerce").fillna(
-            df["Köpt för (EUR)"] * eur_to_sek
-        ).round(2)
+        df["Köpt för (SEK)"] = pd.to_numeric(df["Köpt för (SEK)"], errors="coerce").fillna(0.0)
         df["Värde (EUR)"] = pd.to_numeric(df["Värde (EUR)"], errors="coerce").fillna(0.0)
-        df["Värde (SEK)"] = (df["Värde (EUR)"] * eur_to_sek).round(2)
+        df["Värde (SEK)"] = pd.to_numeric(df["Värde (SEK)"], errors="coerce").fillna(
+            df["Värde (EUR)"] * eur_to_sek
+        ).round(2)
+        df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-        f1, f2, f3 = st.columns([2, 2, 1.5])
-        with f1:
-            all_sets = sorted(df["SetBet"].dropna().unique().tolist()) if "SetBet" in df.columns else []
-            sel_sets = st.multiselect("Filtrera på set", options=all_sets, default=[])
-        with f2:
-            all_vars = sorted(df["Variant"].dropna().unique().tolist())
-            sel_vars = st.multiselect("Filtrera på variant", options=all_vars, default=[])
-        with f3:
-            view_mode = st.radio("Vy", ["📱 Mobilkort", "🖥️ Tabell"], horizontal=True)
+        # --- FILTERRAD 1: DE 6 FÄRGERNA + MARKERA/AVMARKERA ALLA ---
+        if "filter_colors" not in st.session_state:
+            st.session_state.filter_colors = list(OP_COLORS)
 
+        c_cols = st.columns([1] * len(OP_COLORS) + [1.3])
+        for idx, color_name in enumerate(OP_COLORS):
+            with c_cols[idx]:
+                is_active = color_name in st.session_state.filter_colors
+                btn_type = "primary" if is_active else "secondary"
+                if st.button(
+                    f"{COLOR_EMOJIS[color_name]} {color_name}",
+                    key=f"flt_col_{color_name}",
+                    type=btn_type,
+                    use_container_width=True,
+                ):
+                    if is_active:
+                        st.session_state.filter_colors.remove(color_name)
+                    else:
+                        st.session_state.filter_colors.append(color_name)
+                    st.rerun()
+
+        with c_cols[-1]:
+            all_colors_selected = len(st.session_state.filter_colors) == len(OP_COLORS)
+            if st.button(
+                "Avmarkera alla" if all_colors_selected else "Markera alla",
+                key="flt_col_toggle_all",
+                use_container_width=True,
+            ):
+                st.session_state.filter_colors = [] if all_colors_selected else list(OP_COLORS)
+                st.rerun()
+
+        # --- FILTERRAD 2: BARA SET MED REGISTRERADE KORT + MARKERA/AVMARKERA ALLA ---
+        registered_sets = sorted(df["SetBet"].dropna().unique().tolist()) if "SetBet" in df.columns else []
+        if "filter_sets" not in st.session_state:
+            st.session_state.filter_sets = list(registered_sets)
+        else:
+            # Behåll bara set som fortfarande finns, lägg till nya automatiskt om allt var valt
+            st.session_state.filter_sets = [s for s in st.session_state.filter_sets if s in registered_sets]
+
+        if registered_sets:
+            s_cols = st.columns([1] * len(registered_sets) + [1.3])
+            for idx, set_code in enumerate(registered_sets):
+                with s_cols[idx]:
+                    is_active = set_code in st.session_state.filter_sets
+                    btn_type = "primary" if is_active else "secondary"
+                    if st.button(
+                        set_code,
+                        key=f"flt_set_{set_code}",
+                        type=btn_type,
+                        use_container_width=True,
+                    ):
+                        if is_active:
+                            st.session_state.filter_sets.remove(set_code)
+                        else:
+                            st.session_state.filter_sets.append(set_code)
+                        st.rerun()
+
+            with s_cols[-1]:
+                all_sets_selected = len(st.session_state.filter_sets) == len(registered_sets)
+                if st.button(
+                    "Avmarkera alla" if all_sets_selected else "Markera alla",
+                    key="flt_set_toggle_all",
+                    use_container_width=True,
+                ):
+                    st.session_state.filter_sets = [] if all_sets_selected else list(registered_sets)
+                    st.rerun()
+
+        # Applicera filter (kort utan angiven färg visas när alla färger är valda så inget göms av misstag)
         filtered = df.copy()
-        if sel_sets:
-            filtered = filtered[filtered["SetBet"].isin(sel_sets)]
-        if sel_vars:
-            filtered = filtered[filtered["Variant"].isin(sel_vars)]
+        if registered_sets:
+            filtered = filtered[filtered["SetBet"].isin(st.session_state.filter_sets)]
 
+        active_colors = set(st.session_state.filter_colors)
+        if len(active_colors) == 0:
+            filtered = filtered.iloc[0:0]
+        elif len(active_colors) < len(OP_COLORS):
+            filtered = filtered[filtered["FärgLista"].apply(lambda cols: any(c in active_colors for c in cols))]
+
+        # Sortera kronologiskt på ReleaseDate, sedan SetBet och Kod
         sort_cols = [c for c in ["ReleaseDate", "SetBet", "Kod"] if c in filtered.columns]
-        if sort_cols:
+        if sort_cols and not filtered.empty:
             filtered = filtered.sort_values(by=sort_cols)
 
-        tot_cards = int(filtered["Antal"].sum())
-        tot_bought_eur = (filtered["Köpt för (EUR)"] * filtered["Antal"]).sum()
-        tot_bought_sek = (filtered["Köpt för (SEK)"] * filtered["Antal"]).sum()
-        tot_val_eur = (filtered["Värde (EUR)"] * filtered["Antal"]).sum()
-        tot_val_sek = (filtered["Värde (SEK)"] * filtered["Antal"]).sum()
+        # Summering (multiplicerat med Antal)
+        tot_cards = int(filtered["Antal"].sum()) if not filtered.empty else 0
+        tot_bought_eur = (filtered["Köpt för (EUR)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
+        tot_bought_sek = (filtered["Köpt för (SEK)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
+        tot_val_eur = (filtered["Värde (EUR)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
+        tot_val_sek = (filtered["Värde (SEK)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
 
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Antal kort", f"{tot_cards}")
@@ -314,21 +412,106 @@ with tab1:
 
         st.divider()
 
-        if view_mode == "📱 Mobilkort":
+        if filtered.empty:
+            st.info("Inga kort matchar dina valda filter.")
+        else:
             for _, row in filtered.iterrows():
+                cid = str(row.get("_id", ""))
                 with st.container(border=True):
-                    c_img, c_info = st.columns([1, 2.2])
+                    # ~30% mindre bild: smalare kolumn (0.7 vs tidigare 1.0)
+                    c_img, c_info = st.columns([0.7, 2.5])
                     with c_img:
                         render_card_image(row.get("Bild", ""), use_container_width=True)
                     with c_info:
-                        title = f"**{row.get('Kod', '')}**"
-                        if row.get("Namn"):
-                            title += f" — {row['Namn']}"
-                        st.markdown(title)
-                        st.caption(
-                            f"{row.get('SetName', row.get('SetBet', ''))} ({row.get('ReleaseDate', '-')}) • "
-                            f"{row.get('Variant', 'Normal')} • {row.get('Skick', 'NM')}"
-                        )
+                        top_left, top_right = st.columns([4, 1])
+                        with top_left:
+                            title = f"**{row.get('Kod', '')}**"
+                            if row.get("Namn"):
+                                title += f" — {row['Namn']}"
+                            st.markdown(title)
+                            color_badges = " ".join(COLOR_EMOJIS[c] for c in row["FärgLista"])
+                            meta = f"{row.get('SetName', row.get('SetBet', ''))} ({row.get('ReleaseDate', '-')}) • {row.get('Variant', 'Normal')} • {row.get('Skick', 'NM')}"
+                            if color_badges:
+                                meta = f"{color_badges} • {meta}"
+                            st.caption(meta)
+
+                        with top_right:
+                            # Liten inline-redigerare direkt i kortet
+                            with st.popover("✏️", use_container_width=True):
+                                st.markdown(f"**Redigera {row.get('Kod', '')}**")
+                                e_qty = st.number_input(
+                                    "Antal", min_value=1, step=1, value=int(row["Antal"]), key=f"eqty_{cid}"
+                                )
+                                e_colors = st.multiselect(
+                                    "Färg(er)",
+                                    options=OP_COLORS,
+                                    default=row["FärgLista"],
+                                    key=f"ecol_{cid}",
+                                )
+                                e_cond = st.selectbox(
+                                    "Skick",
+                                    options=DEFAULT_CONDITIONS,
+                                    index=DEFAULT_CONDITIONS.index(row.get("Skick", "NM")) if row.get("Skick", "NM") in DEFAULT_CONDITIONS else 0,
+                                    key=f"econd_{cid}",
+                                )
+
+                                st.markdown("---")
+                                buy_cur = st.radio(
+                                    "Ange **Köpt för** i:", ["EUR", "SEK"], horizontal=True, key=f"bcur_{cid}"
+                                )
+                                if buy_cur == "EUR":
+                                    e_buy_eur = st.number_input(
+                                        "Köpt för (EUR)", min_value=0.0, step=0.5, format="%.2f",
+                                        value=float(row["Köpt för (EUR)"]), key=f"beur_{cid}"
+                                    )
+                                    e_buy_sek = round(e_buy_eur * eur_to_sek, 2)
+                                    st.caption(f"Blir **{e_buy_sek:.2f} kr** (låses vid sparning)")
+                                else:
+                                    e_buy_sek = st.number_input(
+                                        "Köpt för (SEK)", min_value=0.0, step=5.0, format="%.2f",
+                                        value=float(row["Köpt för (SEK)"]), key=f"bsek_{cid}"
+                                    )
+                                    e_buy_eur = round(e_buy_sek / eur_to_sek, 2) if eur_to_sek else 0.0
+                                    st.caption(f"Blir **{e_buy_eur:.2f} €** (låses vid sparning)")
+
+                                st.markdown("---")
+                                val_cur = st.radio(
+                                    "Ange **Värde** i:", ["EUR", "SEK"], horizontal=True, key=f"vcur_{cid}"
+                                )
+                                if val_cur == "EUR":
+                                    e_val_eur = st.number_input(
+                                        "Värde (EUR)", min_value=0.0, step=0.5, format="%.2f",
+                                        value=float(row["Värde (EUR)"]), key=f"veur_{cid}"
+                                    )
+                                    e_val_sek = round(e_val_eur * eur_to_sek, 2)
+                                    st.caption(f"≈ **{e_val_sek:.2f} kr** (nuvarande kurs)")
+                                else:
+                                    e_val_sek = st.number_input(
+                                        "Värde (SEK)", min_value=0.0, step=5.0, format="%.2f",
+                                        value=float(row["Värde (SEK)"]), key=f"vsek_{cid}"
+                                    )
+                                    e_val_eur = round(e_val_sek / eur_to_sek, 2) if eur_to_sek else 0.0
+                                    st.caption(f"≈ **{e_val_eur:.2f} €** (nuvarande kurs)")
+
+                                if st.button("💾 Spara kort", type="primary", use_container_width=True, key=f"save_{cid}"):
+                                    for orig in collection:
+                                        if str(orig.get("_id", "")) == cid:
+                                            orig["Antal"] = int(e_qty)
+                                            orig["Färg"] = e_colors
+                                            orig["Skick"] = e_cond
+                                            orig["Köpt för (EUR)"] = round(float(e_buy_eur), 2)
+                                            orig["Köpt för (SEK)"] = round(float(e_buy_sek), 2)
+                                            orig["Värde (EUR)"] = round(float(e_val_eur), 2)
+                                            orig["Värde (SEK)"] = round(float(e_val_sek), 2)
+                                            break
+                                    ok, msg = save_json_data(COLLECTION_FILE, collection, f"Redigerade {row.get('Kod', cid)}")
+                                    if ok:
+                                        st.session_state.op_collection = collection
+                                        st.success(msg)
+                                        st.rerun()
+                                    else:
+                                        st.error(f"Kunde inte spara: {msg}")
+
                         st.write(
                             f"Antal: **{row['Antal']}** | "
                             f"Köpt: **{row['Köpt för (EUR)']:.2f} €** ({row['Köpt för (SEK)']:.0f} kr) | "
@@ -336,76 +519,6 @@ with tab1:
                         )
                         if row.get("Google Sök"):
                             st.link_button("🔍 Sök på Cardmarket", row["Google Sök"])
-        else:
-            display_cols = [
-                "_id", "Bild", "Kod", "Namn", "SetBet", "SetName", "ReleaseDate",
-                "Variant", "Skick", "Antal", "Köpt för (EUR)", "Köpt för (SEK)",
-                "Värde (EUR)", "Värde (SEK)", "Google Sök",
-            ]
-            existing_cols = [c for c in display_cols if c in filtered.columns]
-
-            edited_df = st.data_editor(
-                filtered[existing_cols],
-                column_config={
-                    "_id": None,
-                    "Bild": None,
-                    "Kod": st.column_config.TextColumn("Kod", disabled=True),
-                    "SetBet": st.column_config.TextColumn("Set", disabled=True),
-                    "SetName": st.column_config.TextColumn("Setnamn", disabled=True),
-                    "ReleaseDate": st.column_config.TextColumn("Release", disabled=True),
-                    "Variant": st.column_config.SelectboxColumn("Variant", options=DEFAULT_VARIANTS),
-                    "Skick": st.column_config.SelectboxColumn("Skick", options=DEFAULT_CONDITIONS),
-                    "Antal": st.column_config.NumberColumn("Antal", min_value=1, step=1, format="%d"),
-                    "Köpt för (EUR)": st.column_config.NumberColumn("Köpt (€)", format="%.2f €"),
-                    "Köpt för (SEK)": st.column_config.NumberColumn("Köpt (kr)", format="%.2f kr"),
-                    "Värde (EUR)": st.column_config.NumberColumn("Värde (€)", format="%.2f €"),
-                    "Värde (SEK)": st.column_config.NumberColumn("Värde (kr)", format="%.2f kr", disabled=True),
-                    "Google Sök": st.column_config.LinkColumn("Cardmarket", display_text="🔍 Sök"),
-                },
-                hide_index=True,
-                use_container_width=True,
-                key="op_editor",
-            )
-
-            if st.button("💾 Spara ändringar", type="primary"):
-                edited_map = {row["_id"]: row for row in edited_df.to_dict(orient="records") if row.get("_id")}
-                updated_collection = []
-                for orig in collection:
-                    cid = orig.get("_id")
-                    if cid in edited_map:
-                        r = edited_map[cid]
-                        orig["Namn"] = str(r.get("Namn", "")).strip()
-                        orig["Variant"] = r.get("Variant", "Normal")
-                        orig["Skick"] = r.get("Skick", "NM")
-                        orig["Antal"] = int(r.get("Antal", 1) or 1)
-
-                        saved_k_sek = orig.get("Köpt för (SEK)")
-                        old_k_eur = float(orig.get("Köpt för (EUR)", 0.0) or 0.0)
-                        new_k_eur = float(r.get("Köpt för (EUR)", 0.0) or 0.0)
-                        new_k_sek = float(r.get("Köpt för (SEK)", 0.0) or 0.0)
-
-                        if (
-                            saved_k_sek is not None
-                            and abs(new_k_sek - float(saved_k_sek)) > 1e-4
-                            and abs(new_k_eur - old_k_eur) <= 1e-4
-                        ):
-                            orig["Köpt för (SEK)"] = round(new_k_sek, 2)
-                            orig["Köpt för (EUR)"] = round(new_k_sek / eur_to_sek, 2) if eur_to_sek else 0.0
-                        elif abs(new_k_eur - old_k_eur) > 1e-4:
-                            orig["Köpt för (EUR)"] = round(new_k_eur, 2)
-                            orig["Köpt för (SEK)"] = round(new_k_eur * eur_to_sek, 2)
-
-                        orig["Värde (EUR)"] = round(float(r.get("Värde (EUR)", 0.0) or 0.0), 2)
-                        orig["Google Sök"] = generate_cardmarket_search_url(orig.get("Kod", ""), orig.get("Namn", ""))
-                    updated_collection.append(orig)
-
-                ok, msg = save_json_data(COLLECTION_FILE, updated_collection, "Uppdaterade One Piece TCG samling")
-                if ok:
-                    st.session_state.op_collection = updated_collection
-                    st.success(msg)
-                    st.rerun()
-                else:
-                    st.error(f"Kunde inte spara: {msg}")
 
 # ==============================================================================
 # FLIK 2: SNABB-REGISTRERING
@@ -420,10 +533,10 @@ with tab2:
     auto_img_url = build_image_url(set_info, full_code) if full_code and set_bet else ""
 
     if raw_code:
-        p_img, p_meta = st.columns([1, 2.5])
+        p_img, p_meta = st.columns([0.8, 2.5])
         with p_img:
             if auto_img_url:
-                render_card_image(auto_img_url, caption=full_code, width=180)
+                render_card_image(auto_img_url, caption=full_code, width=140)
         with p_meta:
             if set_info:
                 st.success(f"Matchade **{set_info.get('SetName')}** ({set_bet}) — Släppt: {set_info.get('ReleaseDate', '-')}")
@@ -432,14 +545,16 @@ with tab2:
             else:
                 st.warning("Kunde inte tolka koden. Använd formatet t.ex. `OP16-054`.")
 
-    c1, c2, c3, c4 = st.columns([2, 1.2, 1, 0.8])
+    c1, c2, c3, c4, c5 = st.columns([1.8, 1.4, 1.1, 0.9, 0.7])
     with c1:
         reg_name = st.text_input("Kortnamn (valfritt)", placeholder="T.ex. Monkey.D.Luffy")
     with c2:
-        reg_variant = st.selectbox("Variant", DEFAULT_VARIANTS)
+        reg_colors = st.multiselect("Färg(er)", options=OP_COLORS, default=[])
     with c3:
-        reg_cond = st.selectbox("Skick", DEFAULT_CONDITIONS)
+        reg_variant = st.selectbox("Variant", DEFAULT_VARIANTS)
     with c4:
+        reg_cond = st.selectbox("Skick", DEFAULT_CONDITIONS)
+    with c5:
         reg_qty = st.number_input("Antal", min_value=1, step=1, value=1)
 
     override_img = st.text_input(
@@ -471,7 +586,7 @@ with tab2:
     with p3:
         v_eur = st.number_input("Värde (EUR)", min_value=0.0, step=0.5, format="%.2f", key="op_varde_eur", on_change=sync_v_eur)
     with p4:
-        st.number_input("Värde (SEK)", min_value=0.0, step=5.0, format="%.2f", key="op_varde_sek", on_change=sync_v_sek)
+        v_sek = st.number_input("Värde (SEK)", min_value=0.0, step=5.0, format="%.2f", key="op_varde_sek", on_change=sync_v_sek)
 
     if st.button("➕ Lägg till kort", type="primary", use_container_width=True):
         if not set_bet or not full_code:
@@ -499,12 +614,14 @@ with tab2:
                 "SetName": set_info.get("SetName", ""),
                 "ReleaseDate": set_info.get("ReleaseDate", ""),
                 "Namn": reg_name.strip(),
+                "Färg": reg_colors,
                 "Variant": reg_variant,
                 "Skick": reg_cond,
                 "Antal": int(reg_qty),
                 "Köpt för (EUR)": round(k_eur, 2),
                 "Köpt för (SEK)": round(k_sek, 2),
                 "Värde (EUR)": round(v_eur, 2),
+                "Värde (SEK)": round(v_sek, 2),
                 "Bild": final_img,
                 "Google Sök": generate_cardmarket_search_url(full_code, reg_name.strip()),
             }
@@ -512,6 +629,8 @@ with tab2:
             ok, msg = save_json_data(COLLECTION_FILE, collection, f"Lade till {full_code}")
             if ok:
                 st.session_state.op_collection = collection
+                if set_bet not in st.session_state.get("filter_sets", []):
+                    st.session_state.setdefault("filter_sets", []).append(set_bet)
                 st.success(f"Lade till **{full_code}**! ({msg}{mirror_note})")
                 st.rerun()
             else:
