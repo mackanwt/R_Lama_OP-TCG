@@ -27,7 +27,7 @@ COLOR_EMOJIS = {
     "Yellow": "🟡",
 }
 
-DEFAULT_VARIANTS = ["Normal", "Foil", "Parallel / AA", "Manga Rare", "SP", "Promo"]
+DEFAULT_VARIANTS = ["L", "C", "UC", "R", "SR", "SEC", "SP", "TR", "MR", "AA"]
 DEFAULT_CONDITIONS = ["NM", "EX", "GD", "LP", "PL", "PO"]
 DEFAULT_IMG_TEMPLATE = "https://en.onepiece-cardgame.com/images/cardlist/card/{code}.png"
 
@@ -209,14 +209,38 @@ def render_card_image(
         st.caption(f"🖼️ Bild ej tillgänglig ({err or 'CORP/blockerad'})")
 
 # --- PARSER & BILD-URL ---
-def parse_onepiece_code(raw_text: str) -> Tuple[str, str, str]:
+def parse_onepiece_code(raw_text: str) -> Tuple[str, str, str, str, str]:
+    """
+    Tolkar t.ex.:
+    - 'OP16-054' -> ('OP16', '054', '', 'OP16-054', 'OP16-054')
+    - 'OP16-006P' -> ('OP16', '006', 'P', 'OP16-006P', 'OP16-006')
+    - 'OP16-098AA' -> ('OP16', '098', 'AA', 'OP16-098AA', 'OP16-098')
+    - 'P-001' -> ('P', '001', '', 'P-001', 'P-001')
+    """
     cleaned = (raw_text or "").strip().upper().replace(" ", "-")
-    match = re.match(r"^([A-Z]{1,5}\d{0,2})-?(\d{1,3})$", cleaned)
+    match = re.match(r"^([A-Z]{1,5}\d{0,2})-?(\d{1,3})([A-Z]{0,4})$", cleaned)
     if not match:
-        return "", "", cleaned
+        return "", "", "", cleaned, cleaned
     set_bet = match.group(1)
     card_nr = f"{int(match.group(2)):03d}"
-    return set_bet, card_nr, f"{set_bet}-{card_nr}"
+    suffix = match.group(3)
+    base_code = f"{set_bet}-{card_nr}"
+    full_code = f"{base_code}{suffix}"
+    return set_bet, card_nr, suffix, full_code, base_code
+
+def suggested_variant_from_suffix(suffix: str) -> str | None:
+    mapping = {
+        "AA": "AA",
+        "PA": "AA",
+        "P": "SP",
+        "SP": "SP",
+        "SEC": "SEC",
+        "SR": "SR",
+        "MR": "MR",
+        "TR": "TR",
+        "L": "L",
+    }
+    return mapping.get((suffix or "").upper())
 
 def find_set_info(sets_db: List[Dict[str, Any]], set_bet: str) -> Dict[str, Any]:
     target = (set_bet or "").upper()
@@ -225,14 +249,14 @@ def find_set_info(sets_db: List[Dict[str, Any]], set_bet: str) -> Dict[str, Any]
             return s
     return {}
 
-def build_image_url(set_info: Dict[str, Any], full_code: str) -> str:
-    if not full_code:
+def build_image_url(set_info: Dict[str, Any], base_code: str) -> str:
+    if not base_code:
         return ""
     template = set_info.get("ImageTemplate") or DEFAULT_IMG_TEMPLATE
-    return template.format(code=full_code)
+    return template.format(code=base_code)
 
-def generate_cardmarket_search_url(full_code: str, name: str = "") -> str:
-    q = f"one piece {full_code} {name} cardmarket".strip()
+def generate_cardmarket_search_url(base_code: str, name: str = "") -> str:
+    q = f"one piece {base_code} {name} cardmarket".strip()
     return f"https://www.google.com/search?q={q.replace(' ', '+')}"
 
 def normalize_colors(val: Any) -> List[str]:
@@ -264,7 +288,11 @@ with col_title:
 with col_rate:
     st.info(f"💱 1 EUR = **{eur_to_sek:.2f} SEK**")
 with col_sync_val:
-    if st.button("🔄 Uppdatera värden", use_container_width=True, help="Räknar om Värde (SEK) för alla kort mot dagens EUR/SEK-kurs och sparar. Köpt för behålls låst."):
+    if st.button(
+        "🔄 Uppdatera värden",
+        use_container_width=True,
+        help="Räknar om Värde (SEK) för alla kort mot dagens EUR/SEK-kurs och sparar. Köpt för behålls låst.",
+    ):
         if collection:
             for c in collection:
                 v_eur = float(c.get("Värde (EUR)", 0.0) or 0.0)
@@ -294,7 +322,7 @@ with tab1:
             "Köpt för (SEK)": 0.0,
             "Värde (EUR)": 0.0,
             "Värde (SEK)": 0.0,
-            "Variant": "Normal",
+            "Variant": "C",
             "Skick": "NM",
             "Namn": "",
             "Bild": "",
@@ -350,7 +378,6 @@ with tab1:
         if "filter_sets" not in st.session_state:
             st.session_state.filter_sets = list(registered_sets)
         else:
-            # Behåll bara set som fortfarande finns, lägg till nya automatiskt om allt var valt
             st.session_state.filter_sets = [s for s in st.session_state.filter_sets if s in registered_sets]
 
         if registered_sets:
@@ -381,7 +408,7 @@ with tab1:
                     st.session_state.filter_sets = [] if all_sets_selected else list(registered_sets)
                     st.rerun()
 
-        # Applicera filter (kort utan angiven färg visas när alla färger är valda så inget göms av misstag)
+        # Applicera filter
         filtered = df.copy()
         if registered_sets:
             filtered = filtered[filtered["SetBet"].isin(st.session_state.filter_sets)]
@@ -392,7 +419,6 @@ with tab1:
         elif len(active_colors) < len(OP_COLORS):
             filtered = filtered[filtered["FärgLista"].apply(lambda cols: any(c in active_colors for c in cols))]
 
-        # Sortera kronologiskt på ReleaseDate, sedan SetBet och Kod
         sort_cols = [c for c in ["ReleaseDate", "SetBet", "Kod"] if c in filtered.columns]
         if sort_cols and not filtered.empty:
             filtered = filtered.sort_values(by=sort_cols)
@@ -418,7 +444,6 @@ with tab1:
             for _, row in filtered.iterrows():
                 cid = str(row.get("_id", ""))
                 with st.container(border=True):
-                    # ~30% mindre bild: smalare kolumn (0.7 vs tidigare 1.0)
                     c_img, c_info = st.columns([0.7, 2.5])
                     with c_img:
                         render_card_image(row.get("Bild", ""), use_container_width=True)
@@ -430,29 +455,38 @@ with tab1:
                                 title += f" — {row['Namn']}"
                             st.markdown(title)
                             color_badges = " ".join(COLOR_EMOJIS[c] for c in row["FärgLista"])
-                            meta = f"{row.get('SetName', row.get('SetBet', ''))} ({row.get('ReleaseDate', '-')}) • {row.get('Variant', 'Normal')} • {row.get('Skick', 'NM')}"
+                            meta = (
+                                f"{row.get('SetName', row.get('SetBet', ''))} ({row.get('ReleaseDate', '-')}) • "
+                                f"{row.get('Variant', 'C')} • {row.get('Skick', 'NM')}"
+                            )
                             if color_badges:
                                 meta = f"{color_badges} • {meta}"
                             st.caption(meta)
 
                         with top_right:
-                            # Liten inline-redigerare direkt i kortet
                             with st.popover("✏️", use_container_width=True):
                                 st.markdown(f"**Redigera {row.get('Kod', '')}**")
                                 e_qty = st.number_input(
                                     "Antal", min_value=1, step=1, value=int(row["Antal"]), key=f"eqty_{cid}"
                                 )
+                                cur_var = row.get("Variant", "C")
+                                var_options = DEFAULT_VARIANTS if cur_var in DEFAULT_VARIANTS else [cur_var] + DEFAULT_VARIANTS
+                                e_var = st.selectbox(
+                                    "Variant", options=var_options, index=var_options.index(cur_var), key=f"evar_{cid}"
+                                )
                                 e_colors = st.multiselect(
-                                    "Färg(er)",
-                                    options=OP_COLORS,
-                                    default=row["FärgLista"],
-                                    key=f"ecol_{cid}",
+                                    "Färg(er)", options=OP_COLORS, default=row["FärgLista"], key=f"ecol_{cid}"
                                 )
                                 e_cond = st.selectbox(
                                     "Skick",
                                     options=DEFAULT_CONDITIONS,
-                                    index=DEFAULT_CONDITIONS.index(row.get("Skick", "NM")) if row.get("Skick", "NM") in DEFAULT_CONDITIONS else 0,
+                                    index=DEFAULT_CONDITIONS.index(row.get("Skick", "NM"))
+                                    if row.get("Skick", "NM") in DEFAULT_CONDITIONS
+                                    else 0,
                                     key=f"econd_{cid}",
+                                )
+                                e_img = st.text_input(
+                                    "Bild-URL", value=str(row.get("Bild", "")), key=f"eimg_{cid}"
                                 )
 
                                 st.markdown("---")
@@ -497,8 +531,10 @@ with tab1:
                                     for orig in collection:
                                         if str(orig.get("_id", "")) == cid:
                                             orig["Antal"] = int(e_qty)
+                                            orig["Variant"] = e_var
                                             orig["Färg"] = e_colors
                                             orig["Skick"] = e_cond
+                                            orig["Bild"] = e_img.strip()
                                             orig["Köpt för (EUR)"] = round(float(e_buy_eur), 2)
                                             orig["Köpt för (SEK)"] = round(float(e_buy_sek), 2)
                                             orig["Värde (EUR)"] = round(float(e_val_eur), 2)
@@ -525,25 +561,47 @@ with tab1:
 # ==============================================================================
 with tab2:
     st.subheader("⚡ Snabb-registrering")
-    st.caption("Skriv kortets kod (t.ex. `OP16-054`). För AA/Parallel/Promo kan du ange egen bild-URL nedan.")
+    st.caption(
+        "Skriv kortkod som `OP16-054`, `OP16-006P` (Promo) eller `OP16-098AA` (Alternate Art). "
+        "För AA/Promo kan du klistra in egen bild-URL nedan."
+    )
 
-    raw_code = st.text_input("Kortkod", placeholder="T.ex. OP16-054 eller ST01-001", key="reg_code")
-    set_bet, card_nr, full_code = parse_onepiece_code(raw_code)
+    raw_code = st.text_input("Kortkod", placeholder="T.ex. OP16-054, OP16-006P eller OP16-098AA", key="reg_code")
+    set_bet, card_nr, suffix, full_code, base_code = parse_onepiece_code(raw_code)
     set_info = find_set_info(sets_db, set_bet) if set_bet else {}
-    auto_img_url = build_image_url(set_info, full_code) if full_code and set_bet else ""
+    auto_img_url = build_image_url(set_info, base_code) if base_code and set_bet else ""
+
+    # Auto-föreslå variant när suffix ändras (t.ex. AA eller P), utan att låsa användarens val
+    if "last_parsed_suffix" not in st.session_state:
+        st.session_state.last_parsed_suffix = ""
+    auto_var = suggested_variant_from_suffix(suffix)
+    if suffix != st.session_state.last_parsed_suffix:
+        st.session_state.last_parsed_suffix = suffix
+        if auto_var in DEFAULT_VARIANTS:
+            st.session_state["reg_variant"] = auto_var
+
+    override_img = st.text_input(
+        "Egen bild-URL (rekommenderas för AA/Promo/SP — klistra in bildlänken här)",
+        value="",
+        key="reg_override_img",
+    )
+    preview_img_url = override_img.strip() or auto_img_url
 
     if raw_code:
         p_img, p_meta = st.columns([0.8, 2.5])
         with p_img:
-            if auto_img_url:
-                render_card_image(auto_img_url, caption=full_code, width=140)
+            if preview_img_url:
+                render_card_image(preview_img_url, caption=full_code, width=140)
         with p_meta:
             if set_info:
-                st.success(f"Matchade **{set_info.get('SetName')}** ({set_bet}) — Släppt: {set_info.get('ReleaseDate', '-')}")
+                extra = f" • Suffix `{suffix}`" if suffix else ""
+                st.success(f"Matchade **{set_info.get('SetName')}** ({set_bet}) — Släppt: {set_info.get('ReleaseDate', '-')}{extra}")
             elif set_bet:
                 st.warning(f"Koden tolkades som **{full_code}**, men setet **{set_bet}** finns inte i `onepiece_sets.json`.")
             else:
-                st.warning("Kunde inte tolka koden. Använd formatet t.ex. `OP16-054`.")
+                st.warning("Kunde inte tolka koden. Använd formatet t.ex. `OP16-054` eller `OP16-098AA`.")
+            if suffix and not override_img.strip():
+                st.info(f"Tips: **{full_code}** har suffix `{suffix}` – klistra in egen bild-URL ovan så den inte får standardkortets bild.")
 
     c1, c2, c3, c4, c5 = st.columns([1.8, 1.4, 1.1, 0.9, 0.7])
     with c1:
@@ -551,16 +609,11 @@ with tab2:
     with c2:
         reg_colors = st.multiselect("Färg(er)", options=OP_COLORS, default=[])
     with c3:
-        reg_variant = st.selectbox("Variant", DEFAULT_VARIANTS)
+        reg_variant = st.selectbox("Variant", DEFAULT_VARIANTS, key="reg_variant")
     with c4:
         reg_cond = st.selectbox("Skick", DEFAULT_CONDITIONS)
     with c5:
         reg_qty = st.number_input("Antal", min_value=1, step=1, value=1)
-
-    override_img = st.text_input(
-        "Egen bild-URL (valfritt — används för AA/Parallel/Promo om autolänken inte stämmer)",
-        value="",
-    )
 
     for k in ["op_kopt_eur", "op_kopt_sek", "op_varde_eur", "op_varde_sek"]:
         if k not in st.session_state:
@@ -590,7 +643,7 @@ with tab2:
 
     if st.button("➕ Lägg till kort", type="primary", use_container_width=True):
         if not set_bet or not full_code:
-            st.warning("Fyll i en giltig kortkod (t.ex. `OP16-054`).")
+            st.warning("Fyll i en giltig kortkod (t.ex. `OP16-054` eller `OP16-098AA`).")
         else:
             source_img = override_img.strip() or auto_img_url
             final_img = source_img
@@ -609,6 +662,8 @@ with tab2:
             new_card = {
                 "_id": str(uuid.uuid4()),
                 "Kod": full_code,
+                "BasKod": base_code,
+                "Suffix": suffix,
                 "SetBet": set_bet,
                 "Kortnr.": card_nr,
                 "SetName": set_info.get("SetName", ""),
@@ -623,7 +678,7 @@ with tab2:
                 "Värde (EUR)": round(v_eur, 2),
                 "Värde (SEK)": round(v_sek, 2),
                 "Bild": final_img,
-                "Google Sök": generate_cardmarket_search_url(full_code, reg_name.strip()),
+                "Google Sök": generate_cardmarket_search_url(base_code, reg_name.strip()),
             }
             collection.append(new_card)
             ok, msg = save_json_data(COLLECTION_FILE, collection, f"Lade till {full_code}")
@@ -675,7 +730,11 @@ with tab3:
                         updated_any = True
                     skipped += 1
                 else:
-                    source_url = card.get("Bild") or build_image_url(find_set_info(sets_db, card.get("SetBet", "")), safe_code)
+                    set_bet_c, card_nr_c, suffix_c, _, base_c = parse_onepiece_code(safe_code)
+                    source_url = card.get("Bild") or build_image_url(
+                        find_set_info(sets_db, card.get("SetBet") or set_bet_c),
+                        card.get("BasKod") or base_c,
+                    )
                     img_bytes, err = fetch_image_bytes(source_url)
                     if img_bytes:
                         ok_img, _ = mirror_image_to_github(safe_code, img_bytes, overwrite=False)
