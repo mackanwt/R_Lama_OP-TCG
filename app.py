@@ -391,7 +391,7 @@ with tab1:
         ).round(2)
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-        def render_filter_row(
+       def render_filter_row(
             label: str,
             options: List[str],
             state_key: str,
@@ -401,10 +401,16 @@ with tab1:
             if not options:
                 return []
 
+            ver_key = f"{state_key}_ver"
+            if ver_key not in st.session_state:
+                st.session_state[ver_key] = 0
+
             if state_key not in st.session_state:
                 st.session_state[state_key] = list(options)
             else:
                 st.session_state[state_key] = [x for x in st.session_state[state_key] if x in options]
+
+            widget_key = f"pills_{state_key}_v{st.session_state[ver_key]}"
 
             col_pills, col_toggle = st.columns([11, 1.4], vertical_alignment="center")
             with col_pills:
@@ -415,7 +421,7 @@ with tab1:
                         selection_mode="multi",
                         default=st.session_state[state_key],
                         format_func=format_func or (lambda x: x),
-                        key=f"pills_{state_key}",
+                        key=widget_key,
                         label_visibility="collapsed",
                     )
                     st.session_state[state_key] = list(selected or [])
@@ -425,16 +431,17 @@ with tab1:
                         options=options,
                         default=st.session_state[state_key],
                         format_func=format_func or (lambda x: x),
-                        key=f"ms_{state_key}",
+                        key=f"ms_{state_key}_v{st.session_state[ver_key]}",
                         label_visibility="collapsed",
                     )
                     st.session_state[state_key] = list(selected)
 
             with col_toggle:
                 all_selected = len(st.session_state[state_key]) == len(options)
-                if st.button("Rensa" if all_selected else "Alla", key=toggle_key, use_container_width=True):
+                btn_label = "Rensa" if all_selected else "Alla"
+                if st.button(btn_label, key=toggle_key, use_container_width=True):
                     st.session_state[state_key] = [] if all_selected else list(options)
-                    st.session_state.pop(f"pills_{state_key}", None)
+                    st.session_state[ver_key] += 1
                     st.rerun()
 
             return st.session_state[state_key]
