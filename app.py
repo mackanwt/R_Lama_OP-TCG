@@ -479,21 +479,24 @@ with tab1:
 
         # --- APPLICERA FILTER ---
         filtered = df.copy()
+
         if registered_sets:
-            filtered = filtered[filtered["SetBet"].isin(active_sets_list)]
+            if not active_sets_list:
+                filtered = filtered.iloc[0:0]
+            elif "SetBet" in filtered.columns:
+                filtered = filtered[filtered["SetBet"].isin(active_sets_list)]
 
         active_colors = set(active_colors_list)
         if len(active_colors) == 0:
             filtered = filtered.iloc[0:0]
-        elif len(active_colors) < len(OP_COLORS):
+        elif len(active_colors) < len(OP_COLORS) and "FärgLista" in filtered.columns:
             filtered = filtered[filtered["FärgLista"].apply(lambda cols: any(c in active_colors for c in cols))]
 
-        if variant_options:
-            filtered = filtered[filtered["Variant"].isin(active_variants_list)]
-
-        sort_cols = [c for c in ["ReleaseDate", "SetBet", "Kod"] if c in filtered.columns]
-        if sort_cols and not filtered.empty:
-            filtered = filtered.sort_values(by=sort_cols)
+        if variant_options and not filtered.empty:
+            if not active_variants_list:
+                filtered = filtered.iloc[0:0]
+            elif "Variant" in filtered.columns:
+                filtered = filtered[filtered["Variant"].isin(active_variants_list)]
 
         # --- SUMMERING ---
         tot_cards = int(filtered["Antal"].sum()) if not filtered.empty else 0
