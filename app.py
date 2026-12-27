@@ -391,7 +391,7 @@ with tab1:
         ).round(2)
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-       def render_filter_row(
+        def render_filter_row(
                 label: str,
                 options: List[str],
                 state_key: str,
