@@ -560,19 +560,25 @@ with tab1:
                                     code_str = str(row.get("Kod", "")).strip()
                                     new_img = e_img.strip()
                                     old_img = str(row.get("Bild", "")).strip()
-                                    final_img = new_img
+                                    final_img = old_img
+                                    img_status = ""
 
-                                    # Spegla ny/ändrad bild till GitHub (skriv över AA/Promo-filen om URL:en ändrats)
-                                    if has_github_secrets() and new_img and new_img != old_img:
-                                        img_bytes, err = fetch_image_bytes(new_img)
-                                        if img_bytes:
-                                            ok_img, _ = mirror_image_to_github(code_str, img_bytes, overwrite=True)
-                                            if ok_img:
-                                                raw_url = github_raw_image_url(code_str)
-                                                final_img = raw_url
-                                                fetch_image_bytes.clear()
-                                        else:
-                                            st.warning(f"Kunde inte hämta nya bilden ({err}) – sparar angiven URL.")
+                                    if new_img != old_img:
+                                        final_img = new_img
+                                        if has_github_secrets() and new_img:
+                                            img_bytes, err = fetch_image_bytes(new_img)
+                                            if img_bytes:
+                                                ok_img, msg_img = mirror_image_to_github(
+                                                    code_str, img_bytes, overwrite=True
+                                                )
+                                                if ok_img:
+                                                    final_img = github_raw_image_url(code_str)
+                                                    fetch_image_bytes.clear()
+                                                    img_status = f"Bild speglad ({msg_img})"
+                                                else:
+                                                    img_status = f"Bildspegling misslyckades: {msg_img}"
+                                            else:
+                                                img_status = f"Kunde inte hämta bild ({err})"
 
                                     for orig in collection:
                                         if str(orig.get("_id", "")) == cid:
@@ -586,13 +592,24 @@ with tab1:
                                             orig["Värde (EUR)"] = round(float(e_val_eur), 2)
                                             orig["Värde (SEK)"] = round(float(e_val_sek), 2)
                                             break
-                                    ok, msg = save_json_data(COLLECTION_FILE, collection, f"Redigerade {code_str or cid}")
+
+                                    ok, msg = save_json_data(
+                                        COLLECTION_FILE, collection, f"Redigerade {code_str or cid}"
+                                    )
+                                    st.session_state[f"last_save_msg_{cid}"] = (
+                                        ok,
+                                        f"{msg}" + (f" • {img_status}" if img_status else ""),
+                                    )
                                     if ok:
                                         st.session_state.op_collection = collection
-                                        st.success(msg)
+                                        st.session_state.pop(f"eimg_{cid}", None)
                                         st.rerun()
                                     else:
-                                        st.error(f"Kunde inte spara: {msg}")
+                                        st.error(f"Kunde inte spara JSON: {msg}")
+
+                                if f"last_save_msg_{cid}" in st.session_state:
+                                    ok_prev, txt_prev = st.session_state[f"last_save_msg_{cid}"]
+                                    (st.success if ok_prev else st.warning)(txt_prev)
 
                         st.write(
                             f"Antal: **{row['Antal']}** | "
