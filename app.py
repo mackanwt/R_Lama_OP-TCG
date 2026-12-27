@@ -5,6 +5,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+from urllib.parse import quote_plus
 
 import pandas as pd
 import requests
@@ -12,20 +13,6 @@ import streamlit as st
 
 # --- KONFIGURATION ---
 st.set_page_config(page_title="One Piece TCG Samling", layout="wide")
-
-st.markdown(
-    """
-    <style>
-    .filter-toolbar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 4px;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
 COLLECTION_FILE = "onepiece_collection_data.json"
 SETS_FILE = "onepiece_sets.json"
@@ -61,45 +48,56 @@ def get_github_config() -> Tuple[str, str, str]:
 def github_headers(token: str) -> Dict[str, str]:
     return {"Authorization": f"token {token}", "Accept": "application/vnd.github.v3+json"}
 
+def sanitize_code(code: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+
+def github_contents_url(repo: str, file_path: str) -> str:
+    return f"https://api.github.com/repos/{repo}/contents/{file_path}"
+
+def github_get_sha(repo: str, file_path: str, branch: str, headers: Dict[str, str]) -> Tuple[str | None, int | None, str]:
+    url = f"{github_contents_url(repo, file_path)}?ref={branch}"
+    try:
+        r = requests.get(url, headers=headers, timeout=6)
+        if r.status_code == 200:
+            return r.json().get("sha"), 200, ""
+        return None, r.status_code, f"Kunde inte läsa fil ({r.status_code})"
+    except Exception as e:
+        return None, None, str(e)
+
 def github_raw_image_url(code: str) -> str:
-    _, repo, branch = get_github_config()
-    safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+    safe_code = sanitize_code(code)
+    if not safe_code:
+        return ""
+    try:
+        _, repo, branch = get_github_config()
+    except Exception:
+        return ""
     return f"https://raw.githubusercontent.com/{repo}/{branch}/{IMAGES_DIR}/{safe_code}.png"
 
 def github_file_exists(file_path: str) -> bool:
     if not has_github_secrets():
         return False
     token, repo, branch = get_github_config()
-    url = f"https://api.github.com/repos/{repo}/contents/{file_path}?ref={branch}"
-    try:
-        r = requests.get(url, headers=github_headers(token), timeout=6)
-        return r.status_code == 200
-    except Exception:
-        return False
+    _, status, _ = github_get_sha(repo, file_path, branch, github_headers(token))
+    return status == 200
 
 def mirror_image_to_github(code: str, img_bytes: bytes, overwrite: bool = False) -> Tuple[bool, str]:
     if not has_github_secrets() or not img_bytes:
         return False, "Saknar GitHub-secrets eller bilddata"
     token, repo, branch = get_github_config()
-    safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+    safe_code = sanitize_code(code)
     if not safe_code:
         return False, "Ogiltig kortkod"
 
     file_path = f"{IMAGES_DIR}/{safe_code}.png"
-    url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
+    url = github_contents_url(repo, file_path)
     headers = github_headers(token)
 
-    sha = None
-    try:
-        r = requests.get(f"{url}?ref={branch}", headers=headers, timeout=6)
-        if r.status_code == 200:
-            if not overwrite:
-                return True, "Finns redan i GitHub"
-            sha = r.json().get("sha")
-    except Exception:
-        pass
+    sha, status, _ = github_get_sha(repo, file_path, branch, headers)
+    if status == 200 and not overwrite:
+        return True, "Finns redan i GitHub"
 
-    payload = {
+    payload: Dict[str, Any] = {
         "message": f"Spegla bild för {safe_code}",
         "content": base64.b64encode(img_bytes).decode("utf-8"),
         "branch": branch,
@@ -119,23 +117,19 @@ def delete_github_image(code: str) -> Tuple[bool, str]:
     if not has_github_secrets():
         return False, "Saknar GitHub-secrets"
     token, repo, branch = get_github_config()
-    safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+    safe_code = sanitize_code(code)
     if not safe_code:
         return False, "Ogiltig kortkod"
 
     file_path = f"{IMAGES_DIR}/{safe_code}.png"
-    url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
+    url = github_contents_url(repo, file_path)
     headers = github_headers(token)
 
-    try:
-        r = requests.get(f"{url}?ref={branch}", headers=headers, timeout=6)
-        if r.status_code == 404:
-            return True, "Ingen bildfil i GitHub"
-        if r.status_code != 200:
-            return False, f"Kunde inte läsa fil ({r.status_code})"
-        sha = r.json().get("sha")
-    except Exception as e:
-        return False, str(e)
+    sha, status, err = github_get_sha(repo, file_path, branch, headers)
+    if status == 404:
+        return True, "Ingen bildfil i GitHub"
+    if status != 200 or not sha:
+        return False, err or "Saknar fil-SHA"
 
     payload = {
         "message": f"Radera bild för {safe_code}",
@@ -153,7 +147,7 @@ def delete_github_image(code: str) -> Tuple[bool, str]:
 def load_json_data(file_path: str, default_data: Any) -> Any:
     if has_github_secrets():
         token, repo, branch = get_github_config()
-        url = f"https://api.github.com/repos/{repo}/contents/{file_path}?ref={branch}"
+        url = f"{github_contents_url(repo, file_path)}?ref={branch}"
         try:
             response = requests.get(url, headers=github_headers(token), timeout=6)
             if response.status_code == 200:
@@ -174,21 +168,14 @@ def load_json_data(file_path: str, default_data: Any) -> Any:
 def save_json_data(file_path: str, content: Any, commit_message: str) -> Tuple[bool, str]:
     if has_github_secrets():
         token, repo, branch = get_github_config()
-        url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
+        url = github_contents_url(repo, file_path)
         headers = github_headers(token)
 
-        sha = None
-        try:
-            r = requests.get(f"{url}?ref={branch}", headers=headers, timeout=6)
-            if r.status_code == 200:
-                sha = r.json().get("sha")
-        except Exception:
-            pass
-
+        sha, _, _ = github_get_sha(repo, file_path, branch, headers)
         encoded = base64.b64encode(
             json.dumps(content, ensure_ascii=False, indent=2).encode("utf-8")
         ).decode("utf-8")
-        payload = {"message": commit_message, "content": encoded, "branch": branch}
+        payload: Dict[str, Any] = {"message": commit_message, "content": encoded, "branch": branch}
         if sha:
             payload["sha"] = sha
 
@@ -306,7 +293,7 @@ def build_image_url(set_info: Dict[str, Any], base_code: str) -> str:
 
 def generate_cardmarket_search_url(base_code: str, name: str = "") -> str:
     q = f"one piece {base_code} {name} cardmarket".strip()
-    return f"https://www.google.com/search?q={q.replace(' ', '+')}"
+    return f"https://www.google.com/search?q={quote_plus(q)}"
 
 def normalize_colors(val: Any) -> List[str]:
     if isinstance(val, list):
@@ -392,59 +379,59 @@ with tab1:
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
         def render_filter_row(
-                label: str,
-                options: List[str],
-                state_key: str,
-                toggle_key: str,
-                format_func=None,
-            ) -> List[str]:
-                if not options:
-                    return []
+            label: str,
+            options: List[str],
+            state_key: str,
+            toggle_key: str,
+            format_func=None,
+        ) -> List[str]:
+            if not options:
+                return []
 
-                ver_key = f"{state_key}_ver"
-                if ver_key not in st.session_state:
-                    st.session_state[ver_key] = 0
+            ver_key = f"{state_key}_ver"
+            if ver_key not in st.session_state:
+                st.session_state[ver_key] = 0
 
-                if state_key not in st.session_state:
-                    st.session_state[state_key] = list(options)
+            if state_key not in st.session_state:
+                st.session_state[state_key] = list(options)
+            else:
+                st.session_state[state_key] = [x for x in st.session_state[state_key] if x in options]
+
+            widget_key = f"pills_{state_key}_v{st.session_state[ver_key]}"
+
+            col_pills, col_toggle = st.columns([11, 1.4], vertical_alignment="center")
+            with col_pills:
+                if hasattr(st, "pills"):
+                    selected = st.pills(
+                        label,
+                        options=options,
+                        selection_mode="multi",
+                        default=st.session_state[state_key],
+                        format_func=format_func or (lambda x: x),
+                        key=widget_key,
+                        label_visibility="collapsed",
+                    )
+                    st.session_state[state_key] = list(selected or [])
                 else:
-                    st.session_state[state_key] = [x for x in st.session_state[state_key] if x in options]
+                    selected = st.multiselect(
+                        label,
+                        options=options,
+                        default=st.session_state[state_key],
+                        format_func=format_func or (lambda x: x),
+                        key=f"ms_{state_key}_v{st.session_state[ver_key]}",
+                        label_visibility="collapsed",
+                    )
+                    st.session_state[state_key] = list(selected)
 
-                widget_key = f"pills_{state_key}_v{st.session_state[ver_key]}"
+            with col_toggle:
+                all_selected = len(st.session_state[state_key]) == len(options)
+                btn_label = "Rensa" if all_selected else "Alla"
+                if st.button(btn_label, key=toggle_key, use_container_width=True):
+                    st.session_state[state_key] = [] if all_selected else list(options)
+                    st.session_state[ver_key] += 1
+                    st.rerun()
 
-                col_pills, col_toggle = st.columns([11, 1.4], vertical_alignment="center")
-                with col_pills:
-                    if hasattr(st, "pills"):
-                        selected = st.pills(
-                            label,
-                            options=options,
-                            selection_mode="multi",
-                            default=st.session_state[state_key],
-                            format_func=format_func or (lambda x: x),
-                            key=widget_key,
-                            label_visibility="collapsed",
-                        )
-                        st.session_state[state_key] = list(selected or [])
-                    else:
-                        selected = st.multiselect(
-                            label,
-                            options=options,
-                            default=st.session_state[state_key],
-                            format_func=format_func or (lambda x: x),
-                            key=f"ms_{state_key}_v{st.session_state[ver_key]}",
-                            label_visibility="collapsed",
-                        )
-                        st.session_state[state_key] = list(selected)
-
-                with col_toggle:
-                    all_selected = len(st.session_state[state_key]) == len(options)
-                    btn_label = "Rensa" if all_selected else "Alla"
-                    if st.button(btn_label, key=toggle_key, use_container_width=True):
-                        st.session_state[state_key] = [] if all_selected else list(options)
-                        st.session_state[ver_key] += 1
-                        st.rerun()
-
-                return st.session_state[state_key]
+            return st.session_state[state_key]
 
         # --- FILTERRAD 1: FÄRGER ---
         active_colors_list = render_filter_row(
@@ -465,7 +452,10 @@ with tab1:
         )
 
         # --- FILTERRAD 3: VARIANTER ---
-        registered_variants = [v for v in DEFAULT_VARIANTS if v in set(df["Variant"].dropna().unique())]
+        present_variants = sorted(df["Variant"].dropna().astype(str).unique().tolist())
+        registered_variants = [v for v in DEFAULT_VARIANTS if v in present_variants] + [
+            v for v in present_variants if v not in DEFAULT_VARIANTS
+        ]
         variant_options = registered_variants or DEFAULT_VARIANTS
         active_variants_list = render_filter_row(
             "Varianter",
@@ -684,6 +674,7 @@ with tab1:
                                     if has_github_secrets():
                                         ok_gh, img_msg = delete_github_image(code_str)
                                         if not ok_gh:
+                                            st.session_state.pop(f"confirm_del_img_{cid}", None)
                                             st.session_state[f"last_save_msg_{cid}"] = (
                                                 False,
                                                 f"Kunde inte radera bild på GitHub: {img_msg}",
@@ -730,6 +721,15 @@ with tab2:
         "För AA/Promo kan du klistra in egen bild-URL nedan."
     )
 
+    if "reg_name" not in st.session_state:
+        st.session_state["reg_name"] = ""
+    if "reg_colors" not in st.session_state:
+        st.session_state["reg_colors"] = []
+    if "reg_cond" not in st.session_state:
+        st.session_state["reg_cond"] = DEFAULT_CONDITIONS[0]
+    if "reg_qty" not in st.session_state:
+        st.session_state["reg_qty"] = 1
+
     raw_code = st.text_input("Kortkod", placeholder="T.ex. OP16-054, OP16-006P eller OP16-098AA", key="reg_code")
     set_bet, card_nr, suffix, full_code, base_code = parse_onepiece_code(raw_code)
     set_info = find_set_info(sets_db, set_bet) if set_bet else {}
@@ -769,15 +769,15 @@ with tab2:
 
     c1, c2, c3, c4, c5 = st.columns([1.8, 1.4, 1.1, 0.9, 0.7])
     with c1:
-        reg_name = st.text_input("Kortnamn (valfritt)", placeholder="T.ex. Monkey.D.Luffy")
+        reg_name = st.text_input("Kortnamn (valfritt)", placeholder="T.ex. Monkey.D.Luffy", key="reg_name")
     with c2:
-        reg_colors = st.multiselect("Färg(er)", options=OP_COLORS, default=[])
+        reg_colors = st.multiselect("Färg(er)", options=OP_COLORS, key="reg_colors")
     with c3:
         reg_variant = st.selectbox("Variant", DEFAULT_VARIANTS, key="reg_variant")
     with c4:
-        reg_cond = st.selectbox("Skick", DEFAULT_CONDITIONS)
+        reg_cond = st.selectbox("Skick", DEFAULT_CONDITIONS, key="reg_cond")
     with c5:
-        reg_qty = st.number_input("Antal", min_value=1, step=1, value=1)
+        reg_qty = st.number_input("Antal", min_value=1, step=1, key="reg_qty")
 
     for k in ["op_kopt_eur", "op_kopt_sek", "op_varde_eur", "op_varde_sek"]:
         if k not in st.session_state:
@@ -850,6 +850,11 @@ with tab2:
                 st.session_state.op_collection = collection
                 if set_bet not in st.session_state.get("filter_sets", []):
                     st.session_state.setdefault("filter_sets", []).append(set_bet)
+                st.session_state["reg_code"] = f"{set_bet}-" if set_bet else ""
+                st.session_state["reg_override_img"] = ""
+                st.session_state["reg_name"] = ""
+                st.session_state["reg_colors"] = []
+                st.session_state["last_parsed_suffix"] = ""
                 st.success(f"Lade till **{full_code}**! ({msg}{mirror_note})")
                 st.rerun()
             else:
@@ -879,7 +884,7 @@ with tab3:
             total = len(collection)
             for idx, card in enumerate(collection, start=1):
                 code = str(card.get("Kod", "")).strip()
-                safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code)
+                safe_code = sanitize_code(code)
                 if not safe_code:
                     skipped += 1
                     progress.progress(idx / total)
