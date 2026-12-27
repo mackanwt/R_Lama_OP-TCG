@@ -115,6 +115,41 @@ def mirror_image_to_github(code: str, img_bytes: bytes, overwrite: bool = False)
     except Exception as e:
         return False, str(e)
 
+def delete_github_image(code: str) -> Tuple[bool, str]:
+    if not has_github_secrets():
+        return False, "Saknar GitHub-secrets"
+    token, repo, branch = get_github_config()
+    safe_code = re.sub(r"[^A-Za-z0-9_-]", "", code or "")
+    if not safe_code:
+        return False, "Ogiltig kortkod"
+
+    file_path = f"{IMAGES_DIR}/{safe_code}.png"
+    url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
+    headers = github_headers(token)
+
+    try:
+        r = requests.get(f"{url}?ref={branch}", headers=headers, timeout=6)
+        if r.status_code == 404:
+            return True, "Ingen bildfil i GitHub"
+        if r.status_code != 200:
+            return False, f"Kunde inte läsa fil ({r.status_code})"
+        sha = r.json().get("sha")
+    except Exception as e:
+        return False, str(e)
+
+    payload = {
+        "message": f"Radera bild för {safe_code}",
+        "sha": sha,
+        "branch": branch,
+    }
+    try:
+        res = requests.delete(url, headers=headers, json=payload, timeout=12)
+        if res.status_code in (200, 204):
+            return True, "Bild raderad från GitHub"
+        return False, res.text
+    except Exception as e:
+        return False, str(e)
+
 def load_json_data(file_path: str, default_data: Any) -> Any:
     if has_github_secrets():
         token, repo, branch = get_github_config()
@@ -356,7 +391,6 @@ with tab1:
         ).round(2)
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-# Hjälpfunktion för kompakta radbrytande filter (st.pills med fallback)
         def render_filter_row(
             label: str,
             options: List[str],
@@ -400,7 +434,6 @@ with tab1:
                 all_selected = len(st.session_state[state_key]) == len(options)
                 if st.button("Rensa" if all_selected else "Alla", key=toggle_key, use_container_width=True):
                     st.session_state[state_key] = [] if all_selected else list(options)
-                    # Rensa pill-widgetens state så default-listan slår igenom vid rerun
                     st.session_state.pop(f"pills_{state_key}", None)
                     st.rerun()
 
@@ -436,23 +469,26 @@ with tab1:
 
         # --- VYVÄXLARE (MOBILKORT / TABELL) ---
         view_mode = st.radio("Vy", ["📱 Mobilkort", "🖥️ Tabell"], horizontal=True, key="collection_view_mode")
-        
-        # Applicera filter
+
+        # --- APPLICERA FILTER ---
         filtered = df.copy()
         if registered_sets:
-            filtered = filtered[filtered["SetBet"].isin(st.session_state.filter_sets)]
+            filtered = filtered[filtered["SetBet"].isin(active_sets_list)]
 
-        active_colors = set(st.session_state.filter_colors)
+        active_colors = set(active_colors_list)
         if len(active_colors) == 0:
             filtered = filtered.iloc[0:0]
         elif len(active_colors) < len(OP_COLORS):
             filtered = filtered[filtered["FärgLista"].apply(lambda cols: any(c in active_colors for c in cols))]
 
+        if variant_options:
+            filtered = filtered[filtered["Variant"].isin(active_variants_list)]
+
         sort_cols = [c for c in ["ReleaseDate", "SetBet", "Kod"] if c in filtered.columns]
         if sort_cols and not filtered.empty:
             filtered = filtered.sort_values(by=sort_cols)
 
-        # Summering (multiplicerat med Antal)
+        # --- SUMMERING ---
         tot_cards = int(filtered["Antal"].sum()) if not filtered.empty else 0
         tot_bought_eur = (filtered["Köpt för (EUR)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
         tot_bought_sek = (filtered["Köpt för (SEK)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
@@ -469,6 +505,14 @@ with tab1:
 
         if filtered.empty:
             st.info("Inga kort matchar dina valda filter.")
+        elif view_mode == "🖥️ Tabell":
+            display_cols = [
+                c for c in [
+                    "Kod", "Namn", "SetBet", "SetName", "Variant", "Skick",
+                    "Antal", "Köpt för (EUR)", "Köpt för (SEK)", "Värde (EUR)", "Värde (SEK)",
+                ] if c in filtered.columns
+            ]
+            st.dataframe(filtered[display_cols], hide_index=True, use_container_width=True)
         else:
             for _, row in filtered.iterrows():
                 cid = str(row.get("_id", ""))
@@ -499,9 +543,16 @@ with tab1:
                                     "Antal", min_value=1, step=1, value=int(row["Antal"]), key=f"eqty_{cid}"
                                 )
                                 cur_var = row.get("Variant", "C")
-                                var_options = DEFAULT_VARIANTS if cur_var in DEFAULT_VARIANTS else [cur_var] + DEFAULT_VARIANTS
+                                var_options = (
+                                    DEFAULT_VARIANTS
+                                    if cur_var in DEFAULT_VARIANTS
+                                    else [cur_var] + DEFAULT_VARIANTS
+                                )
                                 e_var = st.selectbox(
-                                    "Variant", options=var_options, index=var_options.index(cur_var), key=f"evar_{cid}"
+                                    "Variant",
+                                    options=var_options,
+                                    index=var_options.index(cur_var),
+                                    key=f"evar_{cid}",
                                 )
                                 e_colors = st.multiselect(
                                     "Färg(er)", options=OP_COLORS, default=row["FärgLista"], key=f"ecol_{cid}"
@@ -603,6 +654,46 @@ with tab1:
                                     if ok:
                                         st.session_state.op_collection = collection
                                         st.session_state.pop(f"eimg_{cid}", None)
+                                        st.rerun()
+                                    else:
+                                        st.error(f"Kunde inte spara JSON: {msg}")
+
+                                st.divider()
+                                confirm_del_img = st.checkbox(
+                                    "Bekräfta radering av bild",
+                                    key=f"confirm_del_img_{cid}",
+                                )
+                                if st.button(
+                                    "🗑️ Radera bild",
+                                    use_container_width=True,
+                                    disabled=not confirm_del_img,
+                                    key=f"del_img_{cid}",
+                                ):
+                                    code_str = str(row.get("Kod", "")).strip()
+                                    img_msg = "Ingen GitHub-synk"
+                                    if has_github_secrets():
+                                        ok_gh, img_msg = delete_github_image(code_str)
+                                        if not ok_gh:
+                                            st.session_state[f"last_save_msg_{cid}"] = (
+                                                False,
+                                                f"Kunde inte radera bild på GitHub: {img_msg}",
+                                            )
+                                            st.rerun()
+
+                                    for orig in collection:
+                                        if str(orig.get("_id", "")) == cid:
+                                            orig["Bild"] = ""
+                                            break
+
+                                    ok, msg = save_json_data(
+                                        COLLECTION_FILE, collection, f"Raderade bild för {code_str or cid}"
+                                    )
+                                    fetch_image_bytes.clear()
+                                    st.session_state.pop(f"eimg_{cid}", None)
+                                    st.session_state.pop(f"confirm_del_img_{cid}", None)
+                                    st.session_state[f"last_save_msg_{cid}"] = (ok, f"{msg} • {img_msg}")
+                                    if ok:
+                                        st.session_state.op_collection = collection
                                         st.rerun()
                                     else:
                                         st.error(f"Kunde inte spara JSON: {msg}")
