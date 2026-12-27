@@ -17,7 +17,9 @@ st.markdown(
     """
     <style>
     div[data-testid="stHorizontalBlock"]:has(.filter-marker) {
+        display: flex !important;
         flex-wrap: wrap !important;
+        align-items: center !important;
         gap: 6px !important;
     }
     div[data-testid="stHorizontalBlock"]:has(.filter-marker) > div {
@@ -28,8 +30,14 @@ st.markdown(
     div[data-testid="stHorizontalBlock"]:has(.filter-marker) button {
         padding: 0.2rem 0.65rem !important;
         min-height: 2rem !important;
+        height: 2rem !important;
+        line-height: 1.2 !important;
         font-size: 0.85rem !important;
         white-space: nowrap !important;
+        margin: 0 !important;
+    }
+    .filter-marker {
+        display: none !important;
     }
     </style>
     """,
@@ -365,14 +373,12 @@ with tab1:
         ).round(2)
         df["FärgLista"] = df["Färg"].apply(normalize_colors)
 
-# --- FILTERRAD 1: KOMPAKTA FÄRGKNAPPAR + MARKERA/AVMARKERA ALLA ---
+# --- FILTERRAD 1: FÄRGER ---
         if "filter_colors" not in st.session_state:
             st.session_state.filter_colors = list(OP_COLORS)
 
+        st.markdown('<div class="filter-marker"></div>', unsafe_allow_html=True)
         c_cols = st.columns(len(OP_COLORS) + 1)
-        with c_cols[0]:
-            st.markdown('<span class="filter-marker"></span>', unsafe_allow_html=True)
-
         for idx, color_name in enumerate(OP_COLORS):
             with c_cols[idx]:
                 is_active = color_name in st.session_state.filter_colors
@@ -389,14 +395,11 @@ with tab1:
 
         with c_cols[len(OP_COLORS)]:
             all_colors_selected = len(st.session_state.filter_colors) == len(OP_COLORS)
-            if st.button(
-                "Rensa" if all_colors_selected else "Alla",
-                key="flt_col_toggle_all",
-            ):
+            if st.button("Rensa" if all_colors_selected else "Alla", key="flt_col_toggle_all"):
                 st.session_state.filter_colors = [] if all_colors_selected else list(OP_COLORS)
                 st.rerun()
 
-        # --- FILTERRAD 2: KOMPAKTA SET-KNAPPAR + MARKERA/AVMARKERA ALLA ---
+        # --- FILTERRAD 2: SET ---
         registered_sets = sorted(df["SetBet"].dropna().unique().tolist()) if "SetBet" in df.columns else []
         if "filter_sets" not in st.session_state:
             st.session_state.filter_sets = list(registered_sets)
@@ -404,10 +407,8 @@ with tab1:
             st.session_state.filter_sets = [s for s in st.session_state.filter_sets if s in registered_sets]
 
         if registered_sets:
+            st.markdown('<div class="filter-marker"></div>', unsafe_allow_html=True)
             s_cols = st.columns(len(registered_sets) + 1)
-            with s_cols[0]:
-                st.markdown('<span class="filter-marker"></span>', unsafe_allow_html=True)
-
             for idx, set_code in enumerate(registered_sets):
                 with s_cols[idx]:
                     is_active = set_code in st.session_state.filter_sets
@@ -424,12 +425,12 @@ with tab1:
 
             with s_cols[len(registered_sets)]:
                 all_sets_selected = len(st.session_state.filter_sets) == len(registered_sets)
-                if st.button(
-                    "Rensa" if all_sets_selected else "Alla",
-                    key="flt_set_toggle_all",
-                ):
+                if st.button("Rensa" if all_sets_selected else "Alla", key="flt_set_toggle_all"):
                     st.session_state.filter_sets = [] if all_sets_selected else list(registered_sets)
                     st.rerun()
+
+        # --- VYVÄXLARE (MOBILKORT / TABELL) ---
+        view_mode = st.radio("Vy", ["📱 Mobilkort", "🖥️ Tabell"], horizontal=True, key="collection_view_mode")
 
         # Applicera filter
         filtered = df.copy()
