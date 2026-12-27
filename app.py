@@ -557,19 +557,36 @@ with tab1:
                                     st.caption(f"≈ **{e_val_eur:.2f} €** (nuvarande kurs)")
 
                                 if st.button("💾 Spara kort", type="primary", use_container_width=True, key=f"save_{cid}"):
+                                    code_str = str(row.get("Kod", "")).strip()
+                                    new_img = e_img.strip()
+                                    old_img = str(row.get("Bild", "")).strip()
+                                    final_img = new_img
+
+                                    # Spegla ny/ändrad bild till GitHub (skriv över AA/Promo-filen om URL:en ändrats)
+                                    if has_github_secrets() and new_img and new_img != old_img:
+                                        img_bytes, err = fetch_image_bytes(new_img)
+                                        if img_bytes:
+                                            ok_img, _ = mirror_image_to_github(code_str, img_bytes, overwrite=True)
+                                            if ok_img:
+                                                raw_url = github_raw_image_url(code_str)
+                                                final_img = raw_url
+                                                fetch_image_bytes.clear()
+                                        else:
+                                            st.warning(f"Kunde inte hämta nya bilden ({err}) – sparar angiven URL.")
+
                                     for orig in collection:
                                         if str(orig.get("_id", "")) == cid:
                                             orig["Antal"] = int(e_qty)
                                             orig["Variant"] = e_var
                                             orig["Färg"] = e_colors
                                             orig["Skick"] = e_cond
-                                            orig["Bild"] = e_img.strip()
+                                            orig["Bild"] = final_img
                                             orig["Köpt för (EUR)"] = round(float(e_buy_eur), 2)
                                             orig["Köpt för (SEK)"] = round(float(e_buy_sek), 2)
                                             orig["Värde (EUR)"] = round(float(e_val_eur), 2)
                                             orig["Värde (SEK)"] = round(float(e_val_sek), 2)
                                             break
-                                    ok, msg = save_json_data(COLLECTION_FILE, collection, f"Redigerade {row.get('Kod', cid)}")
+                                    ok, msg = save_json_data(COLLECTION_FILE, collection, f"Redigerade {code_str or cid}")
                                     if ok:
                                         st.session_state.op_collection = collection
                                         st.success(msg)
