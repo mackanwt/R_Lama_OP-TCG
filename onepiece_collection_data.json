@@ -82,5 +82,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-093.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-093+Monkey.D.Luffy+cardmarket"
+  },
+  {
+    "_id": "d89310db-0402-4159-b04b-01934b08c64d",
+    "Kod": "OP04-083",
+    "BasKod": "OP04-083",
+    "Suffix": "",
+    "SetBet": "OP04",
+    "Kortnr.": "083",
+    "SetName": "Kingdoms of Intrigue",
+    "ReleaseDate": "2023-09",
+    "Namn": "Sabo",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "SR",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 1.78,
+    "Köpt för (SEK)": 20.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP04-083.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP04-083+Sabo+cardmarket"
   }
 ]
