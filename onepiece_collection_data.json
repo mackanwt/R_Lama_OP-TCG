@@ -59,5 +59,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-098AA.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-098+Yamato+cardmarket"
+  },
+  {
+    "_id": "fa9f0464-c232-4385-b3f2-ef9f531dc3f9",
+    "Kod": "OP17-093",
+    "BasKod": "OP17-093",
+    "Suffix": "",
+    "SetBet": "OP17",
+    "Kortnr.": "093",
+    "SetName": "The World's Strongest Warriors",
+    "ReleaseDate": "2026-08",
+    "Namn": "Monkey.D.Luffy",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "SR",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 1.78,
+    "Köpt för (SEK)": 20.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-093.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP17-093+Monkey.D.Luffy+cardmarket"
   }
 ]
