@@ -488,6 +488,10 @@ with tab1:
             elif "Variant" in filtered.columns:
                 filtered = filtered[filtered["Variant"].isin(active_variants_list)]
 
+        sort_cols = [c for c in ["ReleaseDate", "SetBet", "Kod"] if c in filtered.columns]
+        if sort_cols and not filtered.empty:
+            filtered = filtered.sort_values(by=sort_cols)
+
         # --- SUMMERING ---
         tot_cards = int(filtered["Antal"].sum()) if not filtered.empty else 0
         tot_bought_eur = (filtered["Köpt för (EUR)"] * filtered["Antal"]).sum() if not filtered.empty else 0.0
