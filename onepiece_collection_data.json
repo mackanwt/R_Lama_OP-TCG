@@ -197,5 +197,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-032.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-032+Boa+hsnkock+cardmarket"
+  },
+  {
+    "_id": "0a7a2ef3-215a-4940-8b98-14a4b1d631b1",
+    "Kod": "OP17-079",
+    "BasKod": "OP17-079",
+    "Suffix": "",
+    "SetBet": "OP17",
+    "Kortnr.": "079",
+    "SetName": "The World's Strongest Warriors",
+    "ReleaseDate": "2026-08",
+    "Namn": "Monkey D luffy",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "L",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-079.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP17-079+Monkey+D+luffy+cardmarket"
   }
 ]
