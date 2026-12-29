@@ -610,5 +610,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-093.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-093+Bartholomew+Kuma+cardmarket"
+  },
+  {
+    "_id": "cd9abd52-fd34-4f02-9883-7983fe258ec3",
+    "Kod": "OP16-101",
+    "BasKod": "OP16-101",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "101",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Mahoroba",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-101.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-101+Mahoroba+cardmarket"
   }
 ]
