@@ -1047,5 +1047,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-072.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-072+Hannyabal+cardmarket"
+  },
+  {
+    "_id": "246af23d-e6fb-4e2e-9a9b-ae1ae88b9b99",
+    "Kod": "OP16-061",
+    "BasKod": "OP16-061",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "061",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Older brother marine",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-061.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-061+Older+brother+marine+cardmarket"
   }
 ]
