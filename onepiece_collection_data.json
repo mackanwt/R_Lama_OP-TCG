@@ -1162,5 +1162,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-067.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-067+Tsuru+cardmarket"
+  },
+  {
+    "_id": "ffb24319-e108-48c2-b712-0013610fbee6",
+    "Kod": "OP16-090",
+    "BasKod": "OP16-090",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "090",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Tony Tony Chopper",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 2,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-090.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-090+Tony+Tony+Chopper+cardmarket"
   }
 ]
