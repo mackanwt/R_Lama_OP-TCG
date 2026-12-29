@@ -978,5 +978,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-023.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-023+Arlong+cardmarket"
+  },
+  {
+    "_id": "1d45dad3-ca95-40bf-acc6-85595c2e23b7",
+    "Kod": "OP16-074",
+    "BasKod": "OP16-074",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "074",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Megallan",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-074.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-074+Megallan+cardmarket"
   }
 ]
