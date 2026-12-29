@@ -312,5 +312,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-034.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-034+Monkey+D+Luffy+cardmarket"
+  },
+  {
+    "_id": "d3ede0d7-8771-48da-bcf9-707af2b35b3b",
+    "Kod": "OP16-017",
+    "BasKod": "OP16-017",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "017",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "LittleOars jr.",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "R",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-017.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-017+LittleOars+jr.+cardmarket"
   }
 ]
