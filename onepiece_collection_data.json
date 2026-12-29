@@ -886,5 +886,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-017.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-017+Ga+ha+ha+ha%21%21+cardmarket"
+  },
+  {
+    "_id": "fd16b152-06b9-4ca7-a3ed-587c281c61cd",
+    "Kod": "OP17-071",
+    "BasKod": "OP17-071",
+    "Suffix": "",
+    "SetBet": "OP17",
+    "Kortnr.": "071",
+    "SetName": "The World's Strongest Warriors",
+    "ReleaseDate": "2026-08",
+    "Namn": "Who’s who",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-071.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP17-071+Who%E2%80%99s+who+cardmarket"
   }
 ]
