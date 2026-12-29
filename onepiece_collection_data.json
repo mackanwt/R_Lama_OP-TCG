@@ -563,5 +563,29 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-091.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-091+Nami+cardmarket"
+  },
+  {
+    "_id": "a05d0516-2df5-4e0b-9b94-81b5104163ca",
+    "Kod": "OP16-080",
+    "BasKod": "OP16-080",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "080",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Marshall D Teach",
+    "Färg": [
+      "Black",
+      "Yellow"
+    ],
+    "Variant": "L",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-080.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-080+Marshall+D+Teach+cardmarket"
   }
 ]
