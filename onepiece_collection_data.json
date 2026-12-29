@@ -540,5 +540,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-001.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-001+Portagas+D+Ace+cardmarket"
+  },
+  {
+    "_id": "6b635e60-5c90-4fa3-8b52-3f76b7c086eb",
+    "Kod": "OP16-091",
+    "BasKod": "OP16-091",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "091",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Nami",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "R",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-091.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-091+Nami+cardmarket"
   }
 ]
