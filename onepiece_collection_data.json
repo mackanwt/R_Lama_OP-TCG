@@ -656,5 +656,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-099.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-099+I%E2%80%99ve+come+here+to+cut+those+ties%21%21%21+cardmarket"
+  },
+  {
+    "_id": "df7887ff-495a-4833-bdc1-ea6f123d7c7b",
+    "Kod": "OP16-019",
+    "BasKod": "OP16-019",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "019",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Let’s show Em what we’re made of!!",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-019.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-019+Let%E2%80%99s+show+Em+what+we%E2%80%99re+made+of%21%21+cardmarket"
   }
 ]
