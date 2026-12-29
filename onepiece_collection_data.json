@@ -243,5 +243,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-075.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-075+Monkey+D+Garp+cardmarket"
+  },
+  {
+    "_id": "248b914b-a57e-4ed4-b374-ab1fca8e5a2e",
+    "Kod": "OP16-060",
+    "BasKod": "OP16-060",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "060",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Sengoku",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "L",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-060.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-060+Sengoku+cardmarket"
   }
 ]
