@@ -174,5 +174,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-006AA.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-006+Shanks+cardmarket"
+  },
+  {
+    "_id": "4bf7cc07-433a-446a-9b70-325d6387cc2c",
+    "Kod": "OP16-032",
+    "BasKod": "OP16-032",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "032",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Boa hsnkock",
+    "Färg": [
+      "Green"
+    ],
+    "Variant": "SR",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-032.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-032+Boa+hsnkock+cardmarket"
   }
 ]
