@@ -151,5 +151,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-003.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-003+Edward+Newgate+cardmarket"
+  },
+  {
+    "_id": "9ba75fde-058e-43df-9d7b-eb68dbe3763c",
+    "Kod": "OP16-006AA",
+    "BasKod": "OP16-006",
+    "Suffix": "AA",
+    "SetBet": "OP16",
+    "Kortnr.": "006",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Shanks",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "AA",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-006AA.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-006+Shanks+cardmarket"
   }
 ]
