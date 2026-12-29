@@ -1024,5 +1024,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-013.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-013+McGuy+cardmarket"
+  },
+  {
+    "_id": "3f52724a-af7b-48c3-90ae-0b5ad5f3a7ff",
+    "Kod": "OP16-072",
+    "BasKod": "OP16-072",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "072",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Hannyabal",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-072.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-072+Hannyabal+cardmarket"
   }
 ]
