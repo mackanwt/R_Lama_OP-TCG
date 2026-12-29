@@ -1116,5 +1116,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-105.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-105+Gecko+Moria+cardmarket"
+  },
+  {
+    "_id": "1c1bb1a0-69ba-4d52-8fe0-66f9d0d1642d",
+    "Kod": "OP16-004",
+    "BasKod": "OP16-004",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "004",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Curiel",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 3,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-004.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-004+Curiel+cardmarket"
   }
 ]
