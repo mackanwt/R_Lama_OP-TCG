@@ -494,5 +494,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-010.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP18-010+Tony+Tony+Chopper+cardmarket"
+  },
+  {
+    "_id": "ef44adb9-8262-4eea-9647-055283ec8eb5",
+    "Kod": "OP16-068",
+    "BasKod": "OP16-068",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "068",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Tarafalgar Law",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-068.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-068+Tarafalgar+Law+cardmarket"
   }
 ]
