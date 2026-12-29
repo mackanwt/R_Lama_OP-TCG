@@ -725,5 +725,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-078.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-078+Marineford+cardmarket"
+  },
+  {
+    "_id": "fb517973-ca05-431a-b68d-a439cae45b82",
+    "Kod": "OP18-013",
+    "BasKod": "OP18-013",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "013",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Pell",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "R",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-013.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-013+Pell+cardmarket"
   }
 ]
