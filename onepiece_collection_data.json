@@ -633,5 +633,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-101.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-101+Mahoroba+cardmarket"
+  },
+  {
+    "_id": "74f8a3cd-09ff-44b8-be95-4952b03e5f4f",
+    "Kod": "OP16-099",
+    "BasKod": "OP16-099",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "099",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "I’ve come here to cut those ties!!!",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "UC",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-099.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-099+I%E2%80%99ve+come+here+to+cut+those+ties%21%21%21+cardmarket"
   }
 ]
