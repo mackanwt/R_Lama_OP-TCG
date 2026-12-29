@@ -471,5 +471,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-091.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-091+Brook+cardmarket"
+  },
+  {
+    "_id": "33cdad89-d273-451c-9c94-9d826a672f55",
+    "Kod": "OP18-010",
+    "BasKod": "OP18-010",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "010",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Tony Tony Chopper",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "UC",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-010.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-010+Tony+Tony+Chopper+cardmarket"
   }
 ]
