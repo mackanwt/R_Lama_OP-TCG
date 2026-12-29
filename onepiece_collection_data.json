@@ -402,5 +402,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-075.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP18-075+Thousand+sunny+cardmarket"
+  },
+  {
+    "_id": "edc3d1fc-65f1-421f-87de-bf45a9f586a2",
+    "Kod": "OP16-086",
+    "BasKod": "OP16-086",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "086",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Sanji",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-086.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-086+Sanji+cardmarket"
   }
 ]
