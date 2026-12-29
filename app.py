@@ -543,6 +543,12 @@ with tab1:
                         with top_right:
                             with st.popover("✏️", use_container_width=True):
                                 st.markdown(f"**Redigera {row.get('Kod', '')}**")
+                                e_name = st.text_input(
+                                    "Namn",
+                                    value=str(row.get("Namn", "")),
+                                    placeholder="T.ex. Monkey.D.Luffy",
+                                    key=f"ename_{cid}",
+                                )
                                 e_qty = st.number_input(
                                     "Antal", min_value=1, step=1, value=int(row["Antal"]), key=f"eqty_{cid}"
                                 )
@@ -613,6 +619,7 @@ with tab1:
 
                                 if st.button("💾 Spara kort", type="primary", use_container_width=True, key=f"save_{cid}"):
                                     code_str = str(row.get("Kod", "")).strip()
+                                    clean_name = e_name.strip()
                                     new_img = e_img.strip()
                                     old_img = str(row.get("Bild", "")).strip()
                                     final_img = old_img
@@ -637,6 +644,8 @@ with tab1:
 
                                     for orig in collection:
                                         if str(orig.get("_id", "")) == cid:
+                                            base_c = str(orig.get("BasKod") or parse_onepiece_code(code_str)[4])
+                                            orig["Namn"] = clean_name
                                             orig["Antal"] = int(e_qty)
                                             orig["Variant"] = e_var
                                             orig["Färg"] = e_colors
@@ -646,6 +655,7 @@ with tab1:
                                             orig["Köpt för (SEK)"] = round(float(e_buy_sek), 2)
                                             orig["Värde (EUR)"] = round(float(e_val_eur), 2)
                                             orig["Värde (SEK)"] = round(float(e_val_sek), 2)
+                                            orig["Google Sök"] = generate_cardmarket_search_url(base_c, clean_name)
                                             break
 
                                     ok, msg = save_json_data(
@@ -658,47 +668,63 @@ with tab1:
                                     if ok:
                                         st.session_state.op_collection = collection
                                         st.session_state.pop(f"eimg_{cid}", None)
+                                        st.session_state.pop(f"ename_{cid}", None)
                                         st.rerun()
                                     else:
                                         st.error(f"Kunde inte spara JSON: {msg}")
 
                                 st.divider()
-                                confirm_del_img = st.checkbox(
-                                    "Bekräfta radering av bild",
-                                    key=f"confirm_del_img_{cid}",
+                                confirm_del_card = st.checkbox(
+                                    "Bekräfta radering av kort",
+                                    key=f"confirm_del_card_{cid}",
                                 )
                                 if st.button(
-                                    "🗑️ Radera bild",
+                                    "🗑️ Radera kort",
                                     use_container_width=True,
-                                    disabled=not confirm_del_img,
-                                    key=f"del_img_{cid}",
+                                    disabled=not confirm_del_card,
+                                    key=f"del_card_{cid}",
                                 ):
                                     code_str = str(row.get("Kod", "")).strip()
                                     img_msg = "Ingen GitHub-synk"
                                     if has_github_secrets():
                                         ok_gh, img_msg = delete_github_image(code_str)
                                         if not ok_gh:
-                                            st.session_state.pop(f"confirm_del_img_{cid}", None)
+                                            st.session_state.pop(f"confirm_del_card_{cid}", None)
                                             st.session_state[f"last_save_msg_{cid}"] = (
                                                 False,
                                                 f"Kunde inte radera bild på GitHub: {img_msg}",
                                             )
                                             st.rerun()
 
-                                    for orig in collection:
-                                        if str(orig.get("_id", "")) == cid:
-                                            orig["Bild"] = ""
-                                            break
-
+                                    updated_collection = [
+                                        orig for orig in collection if str(orig.get("_id", "")) != cid
+                                    ]
                                     ok, msg = save_json_data(
-                                        COLLECTION_FILE, collection, f"Raderade bild för {code_str or cid}"
+                                        COLLECTION_FILE,
+                                        updated_collection,
+                                        f"Raderade kort {code_str or cid}",
                                     )
                                     fetch_image_bytes.clear()
-                                    st.session_state.pop(f"eimg_{cid}", None)
-                                    st.session_state.pop(f"confirm_del_img_{cid}", None)
-                                    st.session_state[f"last_save_msg_{cid}"] = (ok, f"{msg} • {img_msg}")
+                                    for k in (
+                                        f"ename_{cid}",
+                                        f"eqty_{cid}",
+                                        f"evar_{cid}",
+                                        f"ecol_{cid}",
+                                        f"econd_{cid}",
+                                        f"eimg_{cid}",
+                                        f"bcur_{cid}",
+                                        f"beur_{cid}",
+                                        f"bsek_{cid}",
+                                        f"vcur_{cid}",
+                                        f"veur_{cid}",
+                                        f"vsek_{cid}",
+                                        f"confirm_del_card_{cid}",
+                                        f"last_save_msg_{cid}",
+                                    ):
+                                        st.session_state.pop(k, None)
+
                                     if ok:
-                                        st.session_state.op_collection = collection
+                                        st.session_state.op_collection = updated_collection
                                         st.rerun()
                                     else:
                                         st.error(f"Kunde inte spara JSON: {msg}")
@@ -867,7 +893,7 @@ with tab2:
                 st.rerun()
             else:
                 st.error(f"Kunde inte spara: {msg}")
-                
+
 # ==============================================================================
 # FLIK 3: SET & BILDSYNK
 # ==============================================================================
