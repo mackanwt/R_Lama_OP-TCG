@@ -379,5 +379,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-012.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-012+Benn+Beckman+cardmarket"
+  },
+  {
+    "_id": "d6d2872a-e624-4cd7-8da7-eb88d02fc98c",
+    "Kod": "OP18-075",
+    "BasKod": "OP18-075",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "075",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Thousand sunny",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "R",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-075.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-075+Thousand+sunny+cardmarket"
   }
 ]
