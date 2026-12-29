@@ -289,5 +289,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-030.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP18-030+Nami+cardmarket"
+  },
+  {
+    "_id": "85658d18-20f9-4412-ae8c-ce4c58134671",
+    "Kod": "OP16-034",
+    "BasKod": "OP16-034",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "034",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Monkey D Luffy",
+    "Färg": [
+      "Green"
+    ],
+    "Variant": "R",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-034.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-034+Monkey+D+Luffy+cardmarket"
   }
 ]
