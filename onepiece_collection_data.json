@@ -266,5 +266,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-060.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-060+Sengoku+cardmarket"
+  },
+  {
+    "_id": "66af63dc-dc8e-44b5-9323-05565ff07e17",
+    "Kod": "OP18-030",
+    "BasKod": "OP18-030",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "030",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Nami",
+    "Färg": [
+      "Green"
+    ],
+    "Variant": "UC",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-030.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-030+Nami+cardmarket"
   }
 ]
