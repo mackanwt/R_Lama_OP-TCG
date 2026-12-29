@@ -425,5 +425,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-086.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-086+Sanji+cardmarket"
+  },
+  {
+    "_id": "103b45e7-78f8-459c-8e04-0a77c2b2be70",
+    "Kod": "OP16-089",
+    "BasKod": "OP16-089",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "089",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Dracule Mihawk",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-089.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-089+Dracule+Mihawk+cardmarket"
   }
 ]
