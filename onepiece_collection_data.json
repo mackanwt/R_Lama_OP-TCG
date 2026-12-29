@@ -356,5 +356,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-006.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-006++cardmarket"
+  },
+  {
+    "_id": "ad4ca8a2-137f-42d6-a8e1-0f83c0b4e148",
+    "Kod": "OP16-012",
+    "BasKod": "OP16-012",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "012",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Benn Beckman",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "R",
+    "Skick": "NM",
+    "Antal": 2,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-012.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-012+Benn+Beckman+cardmarket"
   }
 ]
