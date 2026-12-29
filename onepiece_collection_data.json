@@ -932,5 +932,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-101.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-101+Caribou+cardmarket"
+  },
+  {
+    "_id": "9f309e5d-48de-4a88-ba51-4c4f656d90b9",
+    "Kod": "OP18-097",
+    "BasKod": "OP18-097",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "097",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Abyss pentagram",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "UC",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-097.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-097+Abyss+pentagram+cardmarket"
   }
 ]
