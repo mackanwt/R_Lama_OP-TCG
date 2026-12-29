@@ -702,5 +702,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-008.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-008+Jozu+cardmarket"
+  },
+  {
+    "_id": "c176d399-2e5d-4d67-bed0-152086db46ae",
+    "Kod": "OP16-078",
+    "BasKod": "OP16-078",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "078",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Marineford",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "UC",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-078.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-078+Marineford+cardmarket"
   }
 ]
