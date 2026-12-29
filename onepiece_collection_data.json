@@ -794,5 +794,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-016.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP18-016+Monkey+D+Luffy+cardmarket"
+  },
+  {
+    "_id": "140ed606-537f-4ada-969b-3d86b4981d07",
+    "Kod": "OP18-111",
+    "BasKod": "OP18-111",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "111",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Momonga",
+    "Färg": [
+      "Yellow"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-111.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-111+Momonga+cardmarket"
   }
 ]
