@@ -817,5 +817,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-111.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP18-111+Momonga+cardmarket"
+  },
+  {
+    "_id": "cc251622-7cf9-4cdf-b349-ab5c5c039f5d",
+    "Kod": "OP17-111",
+    "BasKod": "OP17-111",
+    "Suffix": "",
+    "SetBet": "OP17",
+    "Kortnr.": "111",
+    "SetName": "The World's Strongest Warriors",
+    "ReleaseDate": "2026-08",
+    "Namn": "Charlotte Mont-d’or",
+    "Färg": [
+      "Yellow"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-111.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP17-111+Charlotte+Mont-d%E2%80%99or+cardmarket"
   }
 ]
