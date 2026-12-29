@@ -587,5 +587,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-080.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP16-080+Marshall+D+Teach+cardmarket"
+  },
+  {
+    "_id": "18850271-5572-47af-98c1-30f2ced58d89",
+    "Kod": "OP16-093",
+    "BasKod": "OP16-093",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "093",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Bartholomew Kuma",
+    "Färg": [
+      "Black"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-093.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-093+Bartholomew+Kuma+cardmarket"
   }
 ]
