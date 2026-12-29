@@ -771,5 +771,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-090.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-090+Franky+cardmarket"
+  },
+  {
+    "_id": "f23a6407-cd8e-46d0-b742-f5952e4d9aff",
+    "Kod": "OP18-016",
+    "BasKod": "OP18-016",
+    "Suffix": "",
+    "SetBet": "OP18",
+    "Kortnr.": "016",
+    "SetName": "The Dominance of God",
+    "ReleaseDate": "2026-11",
+    "Namn": "Monkey D Luffy",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP18-016.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP18-016+Monkey+D+Luffy+cardmarket"
   }
 ]
