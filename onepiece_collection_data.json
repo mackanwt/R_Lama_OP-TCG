@@ -128,5 +128,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/ST29-014.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+ST29-014+Roronoa+zoro+cardmarket"
+  },
+  {
+    "_id": "fd72fa8f-6822-475b-a86e-065502eed727",
+    "Kod": "OP16-003",
+    "BasKod": "OP16-003",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "003",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Edward Newgate",
+    "Färg": [
+      "Red"
+    ],
+    "Variant": "SR",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-003.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-003+Edward+Newgate+cardmarket"
   }
 ]
