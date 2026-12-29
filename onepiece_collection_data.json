@@ -220,5 +220,28 @@
     "Värde (SEK)": 0.0,
     "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP17-079.png",
     "Google Sök": "https://www.google.com/search?q=one+piece+OP17-079+Monkey+D+luffy+cardmarket"
+  },
+  {
+    "_id": "4d441d91-8de7-4ed3-8a5f-7f7ac1c78df5",
+    "Kod": "OP16-075",
+    "BasKod": "OP16-075",
+    "Suffix": "",
+    "SetBet": "OP16",
+    "Kortnr.": "075",
+    "SetName": "The Time of Battle",
+    "ReleaseDate": "2026-06",
+    "Namn": "Monkey D Garp",
+    "Färg": [
+      "Purple"
+    ],
+    "Variant": "C",
+    "Skick": "NM",
+    "Antal": 1,
+    "Köpt för (EUR)": 0.89,
+    "Köpt för (SEK)": 10.0,
+    "Värde (EUR)": 0.0,
+    "Värde (SEK)": 0.0,
+    "Bild": "https://raw.githubusercontent.com/mackanwt/R_Lama_OP-TCG/main/card_images/OP16-075.png",
+    "Google Sök": "https://www.google.com/search?q=one+piece+OP16-075+Monkey+D+Garp+cardmarket"
   }
 ]
